@@ -18,7 +18,7 @@ function createSearchParams(params: RandomUserParams): URLSearchParams {
     return queryParams;
 }
 
-interface _IRandomUser {
+interface IRandomUser {
     /**
      * Retrieves randomly generated users from API with optional parameters.
      *
@@ -38,14 +38,14 @@ interface _IRandomUser {
     getUsersAsync(params?: RandomUserParams, options?: AsyncRequestOptions): Promise<Result[]>;
 }
 
-class RandomUser implements _IRandomUser {
+class RandomUser implements IRandomUser {
 
     /**
      * Constructor.
      *
      * @returns RandomUser
      */
-    constructor() {
+    public constructor() {
         if (!(this instanceof RandomUser)) {
             return new RandomUser();
         }

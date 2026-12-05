@@ -1,4 +1,23 @@
 {
-    "$schema": "https://developer.microsoft.com/json-schemas/heft/heft.schema.json",
-    "extends": "@rushstack/heft-node-rig/profiles/default/config/heft.json"
-  }
+    "$schema": "https://developer.microsoft.com/json-schemas/heft/v0/heft.schema.json",
+    "extends": "@rushstack/heft-node-rig/profiles/default/config/heft.json",
+
+    "phasesByName": {
+        "build": {
+            "tasksByName": {
+                "oxlint": {
+                    "taskPlugin": {
+                        "pluginPackage": "@rushstack/heft",
+                        "pluginName": "run-script-plugin",
+                        "options": {
+                            "scriptPath": "./config/run-script/oxlint.mjs"
+                        }
+                    }
+                },
+                "lint": {
+                    "taskDependencies": ["typescript", "oxlint"]
+                }
+            }
+        }
+    }
+}
