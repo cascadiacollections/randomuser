@@ -1,0 +1,199 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": [],
+  "categories": {
+    "correctness": "off"
+  },
+  "options": {
+    "typeAware": true
+  },
+  "env": {
+    "builtin": true
+  },
+  "ignorePatterns": [
+    "**/*.d.ts",
+    "lib/**",
+    "lib-*/**",
+    "dist/**",
+    "temp/**",
+    "coverage/**"
+  ],
+  "overrides": [
+    {
+      "files": [
+        "**/*.ts",
+        "**/*.tsx"
+      ],
+      "rules": {
+        "@rushstack/no-new-null": "warn",
+        "@rushstack/prefer-ecmascript-private-members": "warn",
+        "@rushstack/typedef-var": "warn",
+        "@rushstack/hoist-jest-mock": "error",
+        "@rushstack/security/no-unsafe-regexp": "warn",
+        "accessor-pairs": "error",
+        "eqeqeq": "error",
+        "for-direction": "warn",
+        "guard-for-in": "error",
+        "max-lines": [
+          "warn",
+          {
+            "max": 2000
+          }
+        ],
+        "no-async-promise-executor": "error",
+        "no-bitwise": [
+          "warn",
+          {
+            "allow": [
+              "^",
+              "<<",
+              ">>",
+              ">>>",
+              "^=",
+              "<<=",
+              ">>=",
+              ">>>=",
+              "~"
+            ]
+          }
+        ],
+        "no-caller": "error",
+        "no-compare-neg-zero": "error",
+        "no-cond-assign": "error",
+        "no-constant-condition": "warn",
+        "no-control-regex": "error",
+        "no-debugger": "warn",
+        "no-delete-var": "error",
+        "no-duplicate-case": "error",
+        "no-empty": "warn",
+        "no-empty-character-class": "error",
+        "no-empty-pattern": "warn",
+        "no-eval": "warn",
+        "no-ex-assign": "error",
+        "no-extend-native": "error",
+        "no-extra-boolean-cast": "warn",
+        "no-extra-label": "warn",
+        "no-fallthrough": "error",
+        "no-func-assign": "warn",
+        "no-implied-eval": "error",
+        "no-invalid-regexp": "error",
+        "no-label-var": "error",
+        "no-lone-blocks": "warn",
+        "no-misleading-character-class": "error",
+        "no-multi-str": "error",
+        "no-new": "warn",
+        "no-new-func": "error",
+        "no-object-constructor": "error",
+        "no-new-wrappers": "warn",
+        "no-regex-spaces": "error",
+        "no-return-assign": "error",
+        "no-script-url": "warn",
+        "no-self-assign": "error",
+        "no-self-compare": "error",
+        "no-sequences": "error",
+        "no-shadow-restricted-names": "error",
+        "no-sparse-arrays": "error",
+        "no-throw-literal": "error",
+        "no-unmodified-loop-condition": "warn",
+        "no-unsafe-finally": "error",
+        "no-unused-expressions": "warn",
+        "no-unused-labels": "warn",
+        "no-useless-catch": "warn",
+        "no-useless-concat": "warn",
+        "no-var": "error",
+        "no-void": "error",
+        "no-with": "error",
+        "prefer-const": "warn",
+        "promise/param-names": "error",
+        "require-yield": "warn",
+        "use-isnan": "error",
+        "no-array-constructor": "warn",
+        "no-unused-vars": [
+          "warn",
+          {
+            "vars": "all",
+            "args": "none",
+            "caughtErrors": "none"
+          }
+        ],
+        "no-use-before-define": [
+          "error",
+          {
+            "functions": false,
+            "classes": true,
+            "variables": true,
+            "enums": true,
+            "typedefs": true
+          }
+        ],
+        "typescript/adjacent-overload-signatures": "warn",
+        "typescript/no-unsafe-function-type": "warn",
+        "typescript/no-wrapper-object-types": "warn",
+        "typescript/consistent-type-assertions": "warn",
+        "typescript/consistent-type-definitions": "warn",
+        "typescript/explicit-function-return-type": [
+          "warn",
+          {
+            "allowExpressions": true,
+            "allowTypedFunctionExpressions": true,
+            "allowHigherOrderFunctions": false
+          }
+        ],
+        "typescript/explicit-member-accessibility": "warn",
+        "typescript/no-floating-promises": [
+          "error",
+          {
+            "checkThenables": true
+          }
+        ],
+        "typescript/no-for-in-array": "error",
+        "typescript/no-explicit-any": "warn",
+        "typescript/no-misused-new": "error",
+        "typescript/no-namespace": [
+          "warn",
+          {
+            "allowDeclarations": false,
+            "allowDefinitionFiles": false
+          }
+        ],
+        "typescript/parameter-properties": "warn",
+        "typescript/prefer-namespace-keyword": "warn",
+        "typescript/dot-notation": [
+          "warn",
+          {
+            "allowPattern": "^_"
+          }
+        ]
+      },
+      "jsPlugins": [
+        "@rushstack/eslint-plugin",
+        "@rushstack/eslint-plugin-security"
+      ],
+      "plugins": [
+        "typescript",
+        "promise"
+      ]
+    },
+    {
+      "files": [
+        "**/*.test.ts",
+        "**/*.test.tsx",
+        "**/*.spec.ts",
+        "**/*.spec.tsx",
+        "**/__mocks__/*.ts",
+        "**/__mocks__/*.tsx",
+        "**/__tests__/*.ts",
+        "**/__tests__/*.tsx",
+        "**/test/*.ts",
+        "**/test/*.tsx"
+      ],
+      "rules": {
+        "no-new": "off",
+        "@rushstack/typedef-var": "off"
+      },
+      "jsPlugins": [
+        "@rushstack/eslint-plugin"
+      ]
+    }
+  ]
+}
