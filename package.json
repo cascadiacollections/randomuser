@@ -13,16 +13,17 @@
   "license": "MIT",
   "main": "./lib/index.js",
   "scripts": {
-    "build": "heft build --clean",
-    "build:ci": "heft build --clean --production",
-    "lint": "oxlint && eslint .",
+    "build": "node --require ./config/register-classic-typescript.cjs ./node_modules/@rushstack/heft/bin/heft build --clean",
+    "build:ci": "node --require ./config/register-classic-typescript.cjs ./node_modules/@rushstack/heft/bin/heft build --clean --production",
+    "lint": "oxlint && node --require ./config/register-classic-typescript.cjs ./node_modules/eslint/bin/eslint.js .",
+    "typecheck": "node ./node_modules/typescript/bin/tsc --noEmit --pretty false",
     "test": "mocha"
   },
   "dependencies": {
     "node-fetch": "2.7.0"
   },
   "devDependencies": {
-    "@microsoft/rush-stack-compiler-5.3": "0.1.0",
+    "@randomuser/typescript-classic": "file:config/typescript-classic",
     "@rushstack/eslint-config": "4.9.0",
     "@rushstack/heft": "1.3.5",
     "@rushstack/heft-node-rig": "2.11.56",
@@ -37,7 +38,7 @@
     "oxlint": "1.96.0",
     "oxlint-tsgolint": "7.0.2009",
     "should": "^13.2.3",
-    "typescript": "5.9.3",
+    "typescript": "7.1.1-rc",
     "webpack": "^5.113.0"
   },
   "publishConfig": {
