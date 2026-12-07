@@ -1,4 +1,4 @@
-import * as fetch from 'node-fetch';
+import fetch = require('node-fetch');
 import { URLSearchParams } from 'url';
 import type { IRandomUserResponse, Result, RandomUserParams, RandomUserError, AsyncRequestOptions } from './types';
 
@@ -26,6 +26,7 @@ interface IRandomUser {
      * @param {Function}  callback    Callback function that will be called when the processing is done.
      * @deprecated Use getUsersAsync instead. This method will be removed in the next major version.
      */
+    getUsers(callback: (body: Result[]) => void): RandomUser;
     getUsers(params?: RandomUserParams, callback?: (body: Result[]) => void): RandomUser;
 
     /**
@@ -57,7 +58,18 @@ class RandomUser implements IRandomUser {
      * @returns RandomUser
      * @deprecated Use getUsersAsync instead. This method will be removed in the next major version.
      */
-    public getUsers(params?: RandomUserParams, callback?: (body: Result[]) => void): RandomUser {
+    public getUsers(callback: (body: Result[]) => void): RandomUser;
+    public getUsers(params?: RandomUserParams, callback?: (body: Result[]) => void): RandomUser;
+    /**
+     * @param params the optional parameters for user generation API request
+     * @param callback the callback function that will be called when the processing is done
+     * @returns RandomUser
+     * @deprecated Use getUsersAsync instead. This method will be removed in the next major version.
+     */
+    public getUsers(
+        params?: RandomUserParams | ((body: Result[]) => void),
+        callback?: (body: Result[]) => void
+    ): RandomUser {
         let url: string = BASE_URL + '?';
 
         if (typeof params === 'function') {
@@ -169,10 +181,10 @@ class RandomUser implements IRandomUser {
             }
             
             return json.results;
-        } catch (error) {
+        } catch (error: unknown) {
             const randomUserError: RandomUserError = error as RandomUserError;
-            
-            if (error.name === 'AbortError') {
+
+            if (randomUserError.name === 'AbortError') {
                 randomUserError.code = 'ABORT_ERROR';
             } else if (!randomUserError.code) {
                 randomUserError.code = 'NETWORK_ERROR';

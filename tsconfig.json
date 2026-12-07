@@ -1,6 +1,27 @@
 {
-    "extends": "./node_modules/@microsoft/rush-stack-compiler-5.3/includes/tsconfig-node.json",
     "compilerOptions": {
-        "types": ["node"]
-    }
+        // Published package is CommonJS (`main`: lib/index.js, `export =`).
+        // TypeScript 7 removed `moduleResolution` `node`/`node10` and defaults
+        // `module` to `esnext`, which would emit ESM. Keep CommonJS emit, and
+        // use `bundler` resolution (a supported replacement for `node10`) so
+        // relative type imports are not rewritten with .js extensions.
+        // `rootDir` is explicit because TypeScript 7 defaults it to `./`.
+        // `types` is explicit because TypeScript 7 defaults it to `[]`.
+        // `strict` is explicit because TypeScript 7 defaults it to true.
+        "target": "ES2017",
+        "module": "commonjs",
+        "moduleResolution": "bundler",
+        "lib": ["ES2017"],
+        "types": ["node"],
+        "outDir": "lib",
+        "rootDir": "src",
+        "declaration": true,
+        "sourceMap": true,
+        "declarationMap": true,
+        "inlineSources": true,
+        "strict": true,
+        "forceConsistentCasingInFileNames": true,
+        "noUnusedLocals": true
+    },
+    "include": ["src/**/*.ts"]
 }

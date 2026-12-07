@@ -17,7 +17,11 @@ updates:
       - "dependencies"
       - "npm"
     ignore:
-      # TypeScript 7 breaks the heft build (see #465)
+      # typescript is pinned to the 7.1 RC (7.1.1-rc). Move it to 7.1.x stable
+      # when that release ships. Keep ignoring major bumps: Heft's TypeScript
+      # plugin, API Extractor, and typescript-eslint 8.56 cannot load TypeScript
+      # 7's compiler API. They stay on TypeScript 5.9.3 via
+      # @randomuser/typescript-classic.
       - dependency-name: "typescript"
         update-types: ["version-update:semver-major"]
     # One PR per week for every npm update, majors included.

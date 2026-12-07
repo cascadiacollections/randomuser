@@ -5,6 +5,15 @@
     "phasesByName": {
         "build": {
             "tasksByName": {
+                "typescript": {
+                    "taskPlugin": {
+                        "pluginPackage": "@rushstack/heft",
+                        "pluginName": "run-script-plugin",
+                        "options": {
+                            "scriptPath": "./config/run-script/tsc.mjs"
+                        }
+                    }
+                },
                 "oxlint": {
                     "taskPlugin": {
                         "pluginPackage": "@rushstack/heft",

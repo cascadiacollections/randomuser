@@ -7,6 +7,10 @@
 // ESLint 6-9. This package already depends on @rushstack/eslint-config
 // directly, so the plugins resolve without the patch.
 
+// typescript-eslint 8.56 loads the classic compiler API from `typescript`.
+// This package's `typescript` dependency is 7.1, which does not export that API.
+require('./config/register-classic-typescript.cjs');
+
 const path = require('node:path');
 const oxlint = require('eslint-plugin-oxlint');
 const nodeProfile = require('@rushstack/eslint-config/flat/profile/node');
