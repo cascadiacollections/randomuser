@@ -4,18 +4,100 @@ import type { IRandomUserResponse, Result, RandomUserParams, RandomUserError, As
 
 const BASE_URL: string = 'https://randomuser.me/api/';
 
-function createSearchParams(params: RandomUserParams): URLSearchParams {
+/**
+ * Largest delay `setTimeout` accepts; anything above it fires after 1ms.
+ */
+const MAX_TIMEOUT_MS: number = 2 ** 31 - 1;
+
+function createSearchParams(params: unknown): URLSearchParams {
     const queryParams = new URLSearchParams();
+
+    if (params === null || typeof params !== 'object') {
+        return queryParams;
+    }
 
     for (const [key, value] of Object.entries(params)) {
         if (Array.isArray(value)) {
-            value.forEach((item) => queryParams.append(key, item));
-        } else if (value !== undefined) {
+            for (const item of value) {
+                if (item !== null && item !== undefined) {
+                    queryParams.append(key, String(item));
+                }
+            }
+        } else if (value !== null && value !== undefined) {
             queryParams.append(key, String(value));
         }
     }
 
     return queryParams;
+}
+
+function createError(message: string, code: string, status?: number): RandomUserError {
+    const error: RandomUserError = new Error(message);
+    error.code = code;
+    if (status !== undefined) {
+        error.status = status;
+    }
+    return error;
+}
+
+function describeValue(value: unknown): string {
+    try {
+        return String(value);
+    } catch {
+        return Object.prototype.toString.call(value);
+    }
+}
+
+function normalizeError(error: unknown): RandomUserError {
+    let randomUserError: RandomUserError;
+
+    if (error instanceof Error && Object.isExtensible(error)) {
+        randomUserError = error;
+    } else if (error instanceof Error) {
+        randomUserError = new Error(error.message);
+        randomUserError.name = error.name;
+    } else {
+        randomUserError = new Error(`Request failed: ${describeValue(error)}`);
+    }
+
+    if (randomUserError.name === 'AbortError') {
+        randomUserError.code = 'ABORT_ERROR';
+    } else if (!randomUserError.code) {
+        randomUserError.code = 'NETWORK_ERROR';
+    }
+
+    return randomUserError;
+}
+
+function normalizeTimeout(timeout: unknown): number | undefined {
+    if (typeof timeout !== 'number' || !Number.isFinite(timeout) || timeout <= 0) {
+        return undefined;
+    }
+    return Math.min(timeout, MAX_TIMEOUT_MS);
+}
+
+function isObject(value: unknown): value is Record<string, unknown> {
+    return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function apiErrorMessage(json: Record<string, unknown>): string | undefined {
+    return typeof json.error === 'string' && json.error !== '' ? json.error : undefined;
+}
+
+async function httpError(res: fetch.Response): Promise<RandomUserError> {
+    let message: string | undefined;
+
+    try {
+        const body: unknown = JSON.parse(await res.text());
+        if (isObject(body)) {
+            message = apiErrorMessage(body);
+        }
+    } catch {
+        // Not JSON (or unreadable): fall back to the status line.
+    }
+
+    const statusLine = `${res.status}${res.statusText ? ' ' + res.statusText : ''}`;
+    return createError(message ?? `Request failed with status ${statusLine}`, 'HTTP_ERROR', res.status);
 }
 
 interface IRandomUser {
@@ -70,8 +152,6 @@ class RandomUser implements IRandomUser {
         params?: RandomUserParams | ((body: Result[]) => void),
         callback?: (body: Result[]) => void
     ): RandomUser {
-        let url: string = BASE_URL + '?';
-
         if (typeof params === 'function') {
             callback = params;
             params = undefined;
@@ -79,24 +159,21 @@ class RandomUser implements IRandomUser {
 
         if (typeof callback !== 'function') {
             throw new Error('ERROR: Invalid callback function.');
-        } else if (typeof params === 'object') {
-            const queryParams = createSearchParams(params);
-            url += queryParams.toString();
         }
 
-        fetch(url)
-            .then((res: fetch.Response) => res.json())
-            .then((json: IRandomUserResponse) => {
-                if (json.error) {
-                    const error: RandomUserError = new Error(json.error);
-                    throw error;
-                }
-                callback?.(json.results);
-            })
-            .catch((error: Error) => {
+        const onResults: (body: Result[]) => void = callback;
+
+        this.getUsersAsync(params).then(
+            (results: Result[]) => {
+                // Call back outside the promise chain so an exception thrown by the
+                // callback is an ordinary uncaught exception, not an unhandled rejection.
+                queueMicrotask(() => onResults(results));
+            },
+            (error: unknown) => {
+                // The callback signature has no error argument: log and drop it.
                 console.error('Error fetching random users:', error);
-                throw error;
-            });
+            }
+        );
 
         return this;
     }
@@ -107,8 +184,12 @@ class RandomUser implements IRandomUser {
      * @param params the optional parameters for user generation API request
      * @param options optional request configuration
      * @returns Promise that resolves with the generated user data
-     * @throws {RandomUserError} If the API returns an error or the request fails
-     * 
+     * @throws {RandomUserError} If the API returns an error or the request fails. `code` is
+     *   `ABORT_ERROR` (aborted or timed out), `HTTP_ERROR` (non-2xx status, see `status`),
+     *   `API_ERROR` (error or unexpected response body), `PARAMS_ERROR` (params could not be
+     *   serialised) or `NETWORK_ERROR` (any other failure; an underlying error that
+     *   already has a `code`, such as node-fetch's `ECONNREFUSED`, keeps it).
+     *
      * @example
      * // Get 5 male users with a specific seed
      * const users = await client.getUsersAsync({ 
@@ -136,61 +217,81 @@ class RandomUser implements IRandomUser {
         params?: RandomUserParams,
         options?: AsyncRequestOptions
     ): Promise<Result[]> {
-        let url: string = BASE_URL + '?';
-
-        if (typeof params === 'object') {
-            const queryParams = createSearchParams(params);
-            url += queryParams.toString();
-        }
+        const timeout: number | undefined = normalizeTimeout(options?.timeout);
+        const callerSignal: AbortSignal | undefined = options?.signal ?? undefined;
+        let timeoutId: ReturnType<typeof setTimeout> | undefined;
+        let removeAbortForwarder: (() => void) | undefined;
 
         try {
-            const fetchOptions: fetch.RequestInit = {};
-            
-            if (options?.signal) {
-                fetchOptions.signal = options.signal;
+            let url: string;
+            try {
+                url = BASE_URL + '?' + createSearchParams(params).toString();
+            } catch (error: unknown) {
+                const message = error instanceof Error ? error.message : describeValue(error);
+                throw createError(`Invalid request parameters: ${message}`, 'PARAMS_ERROR');
             }
-            
-            if (options?.timeout) {
-                const controller = new AbortController();
-                const timeoutId = setTimeout(() => controller.abort(), options.timeout);
-                
-                if (!fetchOptions.signal) {
-                    fetchOptions.signal = controller.signal;
-                }
-                
-                const res = await fetch(url, fetchOptions);
-                clearTimeout(timeoutId);
-                const json: IRandomUserResponse = await res.json();
-                
-                if (json.error) {
-                    const error: RandomUserError = new Error(json.error);
-                    error.code = 'API_ERROR';
-                    throw error;
-                }
-                
-                return json.results;
-            }
-            
-            const res = await fetch(url, fetchOptions);
-            const json: IRandomUserResponse = await res.json();
-            
-            if (json.error) {
-                const error: RandomUserError = new Error(json.error);
-                error.code = 'API_ERROR';
-                throw error;
-            }
-            
-            return json.results;
-        } catch (error: unknown) {
-            const randomUserError: RandomUserError = error as RandomUserError;
 
-            if (randomUserError.name === 'AbortError') {
-                randomUserError.code = 'ABORT_ERROR';
-            } else if (!randomUserError.code) {
-                randomUserError.code = 'NETWORK_ERROR';
+            const fetchOptions: fetch.RequestInit = {};
+            let signal: AbortSignal | undefined = callerSignal;
+
+            if (timeout !== undefined) {
+                const controller = new AbortController();
+                timeoutId = setTimeout(() => controller.abort(), timeout);
+
+                if (!callerSignal) {
+                    signal = controller.signal;
+                } else if (typeof AbortSignal.any === 'function') {
+                    signal = AbortSignal.any([callerSignal, controller.signal]);
+                } else {
+                    // AbortSignal.any is unavailable: forward the caller's abort by hand.
+                    const forwardAbort = (): void => controller.abort();
+                    if (callerSignal.aborted) {
+                        forwardAbort();
+                    } else {
+                        callerSignal.addEventListener('abort', forwardAbort, { once: true });
+                        removeAbortForwarder = () => callerSignal.removeEventListener('abort', forwardAbort);
+                    }
+                    signal = controller.signal;
+                }
             }
-            
-            throw randomUserError;
+
+            if (signal) {
+                fetchOptions.signal = signal;
+            }
+
+            const res = await fetch(url, fetchOptions);
+
+            if (!res.ok) {
+                throw await httpError(res);
+            }
+
+            // Keep the timer running while the body is read, so the timeout covers it.
+            const json: unknown = await res.json();
+
+            if (!isObject(json)) {
+                throw createError('Unexpected response from the RandomUser API', 'API_ERROR', res.status);
+            }
+
+            if ('error' in json) {
+                throw createError(
+                    apiErrorMessage(json) ?? 'The RandomUser API returned an error',
+                    'API_ERROR',
+                    res.status
+                );
+            }
+
+            if (!Array.isArray(json.results)) {
+                throw createError('Unexpected response from the RandomUser API: missing results', 'API_ERROR', res.status);
+            }
+
+            return (json as unknown as IRandomUserResponse).results;
+        } catch (error: unknown) {
+            throw normalizeError(error);
+        } finally {
+            if (timeoutId !== undefined) {
+                clearTimeout(timeoutId);
+            }
+            removeAbortForwarder?.();
         }
     }
 }
