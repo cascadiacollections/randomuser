@@ -7,7 +7,9 @@ export interface AsyncRequestOptions {
      */
     signal?: AbortSignal;
     /**
-     * Timeout in milliseconds
+     * Timeout in milliseconds, covering the response body as well as the headers.
+     * Values that are not finite and positive disable the timeout; values above
+     * 2^31 - 1 are capped. Combined with `signal` when both are given.
      */
     timeout?: number;
 }
@@ -55,7 +57,14 @@ export interface RandomUserParams {
  * Error thrown by the RandomUser API
  */
 export interface RandomUserError extends Error {
+    /**
+     * One of `ABORT_ERROR`, `HTTP_ERROR`, `API_ERROR`, `PARAMS_ERROR` or `NETWORK_ERROR`,
+     * or the code of the underlying system error (for example `ECONNREFUSED`)
+     */
     code?: string;
+    /**
+     * HTTP status of the response, when one was received
+     */
     status?: number;
 }
 

@@ -1,18 +1,137 @@
 // @ts-check
 'use strict';
 
-const RandomUser = require('..');
+const path = require('path');
+const { spawnSync } = require('child_process');
 const should = require('should');
 
-// Simple test suite that doesn't rely on actual API calls
-describe('RandomUser Client', function() {
+// The client uses `require('node-fetch')`, not the global fetch, so stub the
+// module itself (via the require cache) before the client is loaded. No test
+// in this file touches the network.
+const realFetch = require('node-fetch');
+const { Response } = realFetch;
+
+/** @typedef {(url: string, options?: any) => Promise<any>} FetchImpl */
+
+/** @type {FetchImpl} */
+let fetchImpl;
+/** @type {{ url: string, options?: any }[]} */
+const calls = [];
+
+/** @type {FetchImpl} */
+function fetchStub(url, options) {
+  calls.push({ url, options });
+  return fetchImpl(url, options);
+}
+Object.assign(fetchStub, realFetch);
+const nodeFetchPath = require.resolve('node-fetch');
+require.cache[nodeFetchPath] = /** @type {any} */ ({
+  id: nodeFetchPath,
+  filename: nodeFetchPath,
+  loaded: true,
+  exports: fetchStub
+});
+
+const RandomUser = require('..');
+
+const ROOT = path.resolve(__dirname, '..');
+const USERS = [{ name: { first: 'Test', last: 'User' } }];
+
+/** @param {unknown} body @param {number} [status] */
+const jsonResponse = (body, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+
+/** @returns {Error} */
+function abortError() {
+  const error = new Error('The operation was aborted.');
+  error.name = 'AbortError';
+  return error;
+}
+
+/** Resolves once `signal` aborts, mimicking node-fetch's abort handling. */
+function rejectOnAbort(signal) {
+  return new Promise((_resolve, reject) => {
+    if (!signal) {
+      return;
+    }
+    if (signal.aborted) {
+      reject(abortError());
+      return;
+    }
+    signal.addEventListener('abort', () => reject(abortError()), { once: true });
+  });
+}
+
+/** A fetch that only settles when its signal aborts. */
+const hangingFetch = (_url, options) => rejectOnAbort(options && options.signal);
+
+/** A fetch that resolves with users after `ms`, unless its signal aborts first. */
+const slowFetch = (ms) => (_url, options) =>
+  Promise.race([
+    new Promise((resolve) => setTimeout(() => resolve(jsonResponse({ results: USERS })), ms)),
+    rejectOnAbort(options && options.signal)
+  ]);
+
+/** @param {Promise<unknown>} promise */
+async function rejectionOf(promise) {
+  try {
+    await promise;
+  } catch (error) {
+    return /** @type {any} */ (error);
+  }
+  throw new Error('Expected the promise to reject');
+}
+
+/**
+ * Runs `body` in a fresh Node process with node-fetch stubbed by `fetchSource`
+ * (a function expression). Reports which process-level error events fired.
+ * @param {string} fetchSource
+ * @param {string} body
+ */
+function runInChild(fetchSource, body) {
+  const script = `
+    'use strict';
+    const nodeFetchPath = require.resolve('node-fetch', { paths: [${JSON.stringify(ROOT)}] });
+    const realFetch = require(nodeFetchPath);
+    const stub = Object.assign(${fetchSource}, realFetch);
+    require.cache[nodeFetchPath] = { id: nodeFetchPath, filename: nodeFetchPath, loaded: true, exports: stub };
+    const RandomUser = require(${JSON.stringify(ROOT)});
+    const start = Date.now();
+    process.on('unhandledRejection', (e) => { console.log('UNHANDLED_REJECTION ' + (e && e.message)); process.exit(3); });
+    process.on('uncaughtException', (e) => { console.log('UNCAUGHT_EXCEPTION ' + (e && e.message)); process.exit(4); });
+    process.on('exit', () => console.log('ELAPSED ' + (Date.now() - start)));
+    ${body}
+  `;
+  const child = spawnSync(process.execPath, ['-e', script], { cwd: ROOT, encoding: 'utf8', timeout: 20000 });
+  return { status: child.status, stdout: child.stdout, stderr: child.stderr };
+}
+
+describe('RandomUser Client', function () {
+  this.timeout(5000);
+
+  /** @type {any} */
+  let r;
+  /** @type {typeof console.error} */
+  let originalConsoleError;
+  /** @type {unknown[][]} */
+  let logged;
+
+  beforeEach(() => {
+    r = new RandomUser();
+    calls.length = 0;
+    fetchImpl = async () => jsonResponse({ results: USERS });
+    logged = [];
+    originalConsoleError = console.error;
+    console.error = (...args) => {
+      logged.push(args);
+    };
+  });
+
+  afterEach(() => {
+    console.error = originalConsoleError;
+  });
+
   describe('API Interface', () => {
-    let r;
-
-    beforeEach(() => {
-      r = new RandomUser();
-    });
-
     it('should have a getUsers method', () => {
       should.exist(r.getUsers);
       r.getUsers.should.be.a.Function();
@@ -24,75 +143,254 @@ describe('RandomUser Client', function() {
     });
 
     it('should throw error if callback is not typeof function', () => {
-      (function() {
+      (function () {
         r.getUsers(null, null, 'string');
       }).should.throwError('ERROR: Invalid callback function.');
     });
 
-    // Test the structure without making actual API calls
     it('getUsers should return the RandomUser instance for chaining', () => {
       const result = r.getUsers(() => {});
       should.exist(result);
       result.should.equal(r);
     });
+
+    it('uses the stubbed node-fetch', async () => {
+      const users = await r.getUsersAsync({ results: 1 });
+      users.should.eql(USERS);
+      calls.should.have.length(1);
+      calls[0].url.should.equal('https://randomuser.me/api/?results=1');
+    });
   });
 
-  // Only test AbortController functionality which doesn't need the actual API
-  describe('AbortController Support', () => {
-    let r;
+  describe('Callback API', () => {
+    it('passes results to the callback', async () => {
+      const users = await new Promise((resolve) => r.getUsers({ results: 1 }, resolve));
+      users.should.eql(USERS);
+    });
 
-    beforeEach(() => {
-      r = new RandomUser();
-      
-      // Mock fetch to simulate behavior without actual API calls
-      global.fetch = async (url, options) => {
-        if (options?.signal?.aborted) {
-          const error = new Error('The operation was aborted');
-          error.name = 'AbortError';
-          throw error;
+    it('logs a failed request and does not crash the process', () => {
+      const child = runInChild(
+        `async () => { throw new Error('network down'); }`,
+        `new RandomUser().getUsers({}, () => console.log('CALLBACK'));`
+      );
+      should(child.status).equal(0, child.stdout + child.stderr);
+      child.stdout.should.not.match(/CALLBACK|UNHANDLED_REJECTION/);
+      child.stderr.should.match(/Error fetching random users:[\s\S]*network down/);
+    });
+
+    it('logs an API error body and does not crash the process', () => {
+      const child = runInChild(
+        `async () => new realFetch.Response('{"error":"Uh oh"}')`,
+        `new RandomUser().getUsers({}, () => console.log('CALLBACK'));`
+      );
+      should(child.status).equal(0, child.stdout + child.stderr);
+      child.stdout.should.not.match(/CALLBACK|UNHANDLED_REJECTION/);
+      child.stderr.should.match(/Uh oh/);
+    });
+
+    it('surfaces a throwing callback as an uncaught exception, not an unhandled rejection', () => {
+      const child = runInChild(
+        `async () => new realFetch.Response('{"results":[]}')`,
+        `new RandomUser().getUsers({}, () => { throw new Error('boom in callback'); });`
+      );
+      child.stdout.should.match(/UNCAUGHT_EXCEPTION boom in callback/);
+      child.stdout.should.not.match(/UNHANDLED_REJECTION/);
+      child.stderr.should.not.match(/Error fetching random users/);
+    });
+
+    it('treats null params as no params', async () => {
+      const users = await new Promise((resolve) => r.getUsers(null, resolve));
+      users.should.eql(USERS);
+      calls[0].url.should.equal('https://randomuser.me/api/?');
+    });
+  });
+
+  describe('Parameters', () => {
+    it('treats null params as no params', async () => {
+      await r.getUsersAsync(null);
+      calls[0].url.should.equal('https://randomuser.me/api/?');
+    });
+
+    it('skips null and undefined values instead of sending "null"', async () => {
+      await r.getUsersAsync({ results: null, seed: undefined, gender: 'female', nat: ['us', null, 'gb'] });
+      calls[0].url.should.equal('https://randomuser.me/api/?gender=female&nat=us&nat=gb');
+    });
+
+    it('keeps array params as repeated keys', async () => {
+      await r.getUsersAsync({ inc: ['name', 'email'] });
+      calls[0].url.should.equal('https://randomuser.me/api/?inc=name&inc=email');
+    });
+
+    it('rejects with a code when params cannot be serialised', async () => {
+      const error = await rejectionOf(r.getUsersAsync({
+        seed: {
+          toString() {
+            throw new Error('nope');
+          }
         }
-        return {
-          ok: true,
-          status: 200,
-          json: async () => ({
-            results: [{ name: { first: 'Test', last: 'User' } }],
-            info: { seed: 'test', results: 1, page: 1, version: '1.0' }
-          })
-        };
-      };
+      }));
+      error.should.be.an.instanceOf(Error);
+      error.code.should.equal('PARAMS_ERROR');
+      calls.should.have.length(0);
+    });
+  });
+
+  describe('Responses', () => {
+    it('rejects an HTTP error status with HTTP_ERROR and the status', async () => {
+      fetchImpl = async () => new Response('Service Unavailable', { status: 503, statusText: 'Service Unavailable' });
+      const error = await rejectionOf(r.getUsersAsync());
+      error.code.should.equal('HTTP_ERROR');
+      error.status.should.equal(503);
+      error.message.should.match(/503/);
     });
 
-    afterEach(() => {
-      // Restore original fetch
-      delete global.fetch;
+    it('prefers the JSON error message from an HTTP error body', async () => {
+      fetchImpl = async () => jsonResponse({ error: 'Too many requests' }, 429);
+      const error = await rejectionOf(r.getUsersAsync());
+      error.code.should.equal('HTTP_ERROR');
+      error.status.should.equal(429);
+      error.message.should.equal('Too many requests');
     });
 
+    it('rejects an empty API error string as an API error', async () => {
+      fetchImpl = async () => jsonResponse({ error: '' });
+      const error = await rejectionOf(r.getUsersAsync());
+      error.code.should.equal('API_ERROR');
+      error.message.should.not.be.empty();
+    });
+
+    it('rejects an API error message with API_ERROR', async () => {
+      fetchImpl = async () => jsonResponse({ error: 'Uh oh, something has gone wrong.' });
+      const error = await rejectionOf(r.getUsersAsync());
+      error.code.should.equal('API_ERROR');
+      error.message.should.equal('Uh oh, something has gone wrong.');
+    });
+
+    for (const [label, body] of [
+      ['null', null],
+      ['a number', 42],
+      ['an array', []],
+      ['an object without results', { info: {} }],
+      ['non-array results', { results: 'nope' }]
+    ]) {
+      it(`rejects a body that is ${label} with API_ERROR`, async () => {
+        fetchImpl = async () => jsonResponse(body);
+        const error = await rejectionOf(r.getUsersAsync());
+        error.code.should.equal('API_ERROR');
+      });
+    }
+
+    for (const [label, value] of [
+      ['a string', 'socket hang up'],
+      ['undefined', undefined],
+      ['a null-prototype object', Object.create(null)]
+    ]) {
+      it(`normalises a fetch rejection with ${label} into an Error`, async () => {
+        fetchImpl = () => Promise.reject(value);
+        const error = await rejectionOf(r.getUsersAsync());
+        error.should.be.an.instanceOf(Error);
+        error.code.should.equal('NETWORK_ERROR');
+      });
+    }
+  });
+
+  describe('Abort and timeout', () => {
     it('should handle pre-aborted controller', async () => {
-      try {
+      fetchImpl = hangingFetch;
+      const controller = new AbortController();
+      controller.abort();
+      const error = await rejectionOf(r.getUsersAsync({}, { signal: controller.signal }));
+      error.code.should.equal('ABORT_ERROR');
+    });
+
+    it('times out with ABORT_ERROR', async () => {
+      fetchImpl = hangingFetch;
+      const error = await rejectionOf(r.getUsersAsync({}, { timeout: 10 }));
+      error.code.should.equal('ABORT_ERROR');
+    });
+
+    it('applies the timeout while the body is being read', async () => {
+      fetchImpl = async (_url, options) => ({
+        ok: true,
+        status: 200,
+        json: () => rejectOnAbort(options.signal),
+        text: () => rejectOnAbort(options.signal)
+      });
+      const error = await rejectionOf(r.getUsersAsync({}, { timeout: 10 }));
+      error.code.should.equal('ABORT_ERROR');
+    });
+
+    it('applies the timeout when a caller signal is also given', async () => {
+      fetchImpl = hangingFetch;
+      const controller = new AbortController();
+      const error = await rejectionOf(r.getUsersAsync({}, { signal: controller.signal, timeout: 10 }));
+      error.code.should.equal('ABORT_ERROR');
+    });
+
+    it('still honours the caller signal when a timeout is also given', async () => {
+      fetchImpl = hangingFetch;
+      const controller = new AbortController();
+      setTimeout(() => controller.abort(), 10);
+      const error = await rejectionOf(r.getUsersAsync({}, { signal: controller.signal, timeout: 60000 }));
+      error.code.should.equal('ABORT_ERROR');
+    });
+
+    describe('without AbortSignal.any', () => {
+      /** @type {PropertyDescriptor | undefined} */
+      let descriptor;
+
+      beforeEach(() => {
+        descriptor = Object.getOwnPropertyDescriptor(AbortSignal, 'any');
+        // @ts-ignore deleting a built-in for the fallback path
+        delete AbortSignal.any;
+      });
+
+      afterEach(() => {
+        if (descriptor) {
+          Object.defineProperty(AbortSignal, 'any', descriptor);
+        }
+      });
+
+      it('applies the timeout with a caller signal', async () => {
+        fetchImpl = hangingFetch;
+        const controller = new AbortController();
+        const error = await rejectionOf(r.getUsersAsync({}, { signal: controller.signal, timeout: 10 }));
+        error.code.should.equal('ABORT_ERROR');
+      });
+
+      it('forwards a caller abort', async () => {
+        fetchImpl = hangingFetch;
+        const controller = new AbortController();
+        setTimeout(() => controller.abort(), 10);
+        const error = await rejectionOf(r.getUsersAsync({}, { signal: controller.signal, timeout: 60000 }));
+        error.code.should.equal('ABORT_ERROR');
+      });
+
+      it('forwards an already-aborted caller signal', async () => {
+        fetchImpl = hangingFetch;
         const controller = new AbortController();
         controller.abort();
-        
-        await r.getUsersAsync({}, { signal: controller.signal });
-        should.fail('Expected to throw an error');
-      } catch (error) {
-        should.exist(error);
-        error.should.have.property('code').which.is.String();
+        const error = await rejectionOf(r.getUsersAsync({}, { signal: controller.signal, timeout: 60000 }));
         error.code.should.equal('ABORT_ERROR');
-      }
+      });
     });
 
-    it('should handle timeouts via options', async () => {
-      try {
-        // Use a timeout of 1ms to ensure it triggers
-        await r.getUsersAsync({}, { timeout: 1 });
-        
-        // Sleep 20ms to make sure timeout has a chance to trigger
-        await new Promise(resolve => setTimeout(resolve, 20));
-        
-        should.fail('Expected timeout to trigger error');
-      } catch (error) {
-        should.exist(error);
-      }
+    for (const timeout of [0, -1, NaN, Infinity, -Infinity, 2 ** 40]) {
+      it(`does not abort early for timeout ${timeout}`, async () => {
+        fetchImpl = slowFetch(30);
+        const users = await r.getUsersAsync({}, { timeout });
+        users.should.eql(USERS);
+      });
+    }
+
+    it('clears the timer when the request fails fast', () => {
+      const child = runInChild(
+        `() => Promise.reject(new Error('fail fast'))`,
+        `new RandomUser().getUsersAsync({}, { timeout: 10000 }).catch((e) => console.log('REJECTED ' + e.code));`
+      );
+      child.stdout.should.match(/REJECTED NETWORK_ERROR/);
+      const elapsed = Number(/ELAPSED (\d+)/.exec(child.stdout)?.[1]);
+      elapsed.should.be.below(5000);
     });
   });
 });

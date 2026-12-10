@@ -150,6 +150,11 @@ client.getUsers(data => {
 });
 ```
 
+The callback is only called with results. If the request fails, the error is logged with
+`console.error` and the callback is not called; use `getUsersAsync` to handle errors. The
+callback runs outside the request's promise chain, so an exception it throws is an ordinary
+uncaught exception.
+
 ### Parameters
 
 #### Common Parameters
@@ -169,7 +174,21 @@ client.getUsers(data => {
 | Option | Type | Description |
 |--------|------|-------------|
 | `signal` | `AbortSignal` | Signal for request cancellation via AbortController |
-| `timeout` | `number` | Timeout in milliseconds after which the request will be cancelled |
+| `timeout` | `number` | Timeout in milliseconds after which the request will be cancelled, including reading the response body. Values that are not finite and positive disable it; values above 2147483647 are capped. Works together with `signal`. |
+
+#### Errors
+
+`getUsersAsync` rejects with an `Error` whose `code` says what went wrong:
+
+| Code | Meaning |
+|------|---------|
+| `ABORT_ERROR` | The request was aborted by `signal` or timed out |
+| `HTTP_ERROR` | The API answered with a non-2xx status (in `error.status`) |
+| `API_ERROR` | The API returned an error, or a body without a `results` array |
+| `PARAMS_ERROR` | The parameters could not be turned into a query string |
+| `NETWORK_ERROR` | Any other failure (errors that already carry a system code, such as `ECONNREFUSED`, keep it) |
+
+`null` and `undefined` parameter values are left out of the query string.
 
 For full API documentation, see the [RandomUser.me API docs](https://randomuser.me/).
 
