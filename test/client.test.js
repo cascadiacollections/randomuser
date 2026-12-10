@@ -242,6 +242,16 @@ describe('RandomUser Client', function () {
   });
 
   describe('Responses', () => {
+    for (const [label, body] of [['an empty body', ''], ['an HTML page', '<html>maintenance</html>'], ['truncated JSON', '{"results": [']]) {
+      it(`rejects ${label} on a 200 with PARSE_ERROR`, async () => {
+        fetchImpl = async () => new Response(body, { status: 200 });
+        const error = await rejectionOf(r.getUsersAsync());
+        error.code.should.equal('PARSE_ERROR');
+        error.status.should.equal(200);
+        error.message.should.match(/Invalid JSON/);
+      });
+    }
+
     it('rejects an HTTP error status with HTTP_ERROR and the status', async () => {
       fetchImpl = async () => new Response('Service Unavailable', { status: 503, statusText: 'Service Unavailable' });
       const error = await rejectionOf(r.getUsersAsync());
