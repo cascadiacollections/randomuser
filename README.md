@@ -188,7 +188,7 @@ uncaught exception.
 | `PARAMS_ERROR` | The parameters could not be turned into a query string |
 | `NETWORK_ERROR` | Any other failure (errors that already carry a system code, such as `ECONNREFUSED`, keep it) |
 
-`null` and `undefined` parameter values are left out of the query string.
+`null` and `undefined` parameter values are left out of the query string. Array values are sent as one comma-separated value, as the API expects (`nat: ['us', 'gb']` becomes `nat=us,gb`); an empty array is left out.
 
 For full API documentation, see the [RandomUser.me API docs](https://randomuser.me/).
 

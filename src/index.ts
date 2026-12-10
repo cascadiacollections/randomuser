@@ -18,10 +18,13 @@ function createSearchParams(params: unknown): URLSearchParams {
 
     for (const [key, value] of Object.entries(params)) {
         if (Array.isArray(value)) {
-            for (const item of value) {
-                if (item !== null && item !== undefined) {
-                    queryParams.append(key, String(item));
-                }
+            // The API reads list params as one comma-separated value (`nat=us,gb`);
+            // repeated keys would only send one of them.
+            const items: string[] = value
+                .filter((item: unknown) => item !== null && item !== undefined)
+                .map((item: unknown) => String(item));
+            if (items.length > 0) {
+                queryParams.append(key, items.join(','));
             }
         } else if (value !== null && value !== undefined) {
             queryParams.append(key, String(value));

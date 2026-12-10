@@ -213,12 +213,18 @@ describe('RandomUser Client', function () {
 
     it('skips null and undefined values instead of sending "null"', async () => {
       await r.getUsersAsync({ results: null, seed: undefined, gender: 'female', nat: ['us', null, 'gb'] });
-      calls[0].url.should.equal('https://randomuser.me/api/?gender=female&nat=us&nat=gb');
+      calls[0].url.should.equal('https://randomuser.me/api/?gender=female&nat=us%2Cgb');
     });
 
-    it('keeps array params as repeated keys', async () => {
+    it('sends array params as one comma-separated value', async () => {
       await r.getUsersAsync({ inc: ['name', 'email'] });
-      calls[0].url.should.equal('https://randomuser.me/api/?inc=name&inc=email');
+      calls[0].url.should.equal('https://randomuser.me/api/?inc=name%2Cemail');
+      new URL(calls[0].url).searchParams.getAll('inc').should.eql(['name,email']);
+    });
+
+    it('leaves out empty arrays and arrays of only null or undefined', async () => {
+      await r.getUsersAsync({ nat: [], inc: [null, undefined], gender: 'male' });
+      calls[0].url.should.equal('https://randomuser.me/api/?gender=male');
     });
 
     it('rejects with a code when params cannot be serialised', async () => {
