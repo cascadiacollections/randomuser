@@ -193,6 +193,10 @@ uncaught exception.
 
 For full API documentation, see the [RandomUser.me API docs](https://randomuser.me/).
 
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md) for what changed in each release.
+
 ## Contributing
 
 We welcome contributions! Here's how you can help:
