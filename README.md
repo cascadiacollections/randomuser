@@ -185,6 +185,7 @@ uncaught exception.
 | `ABORT_ERROR` | The request was aborted by `signal` or timed out |
 | `HTTP_ERROR` | The API answered with a non-2xx status (in `error.status`) |
 | `API_ERROR` | The API returned an error, or a body without a `results` array |
+| `PARSE_ERROR` | The API answered 2xx with a body that is not valid JSON (for example an empty body) |
 | `PARAMS_ERROR` | The parameters could not be turned into a query string |
 | `NETWORK_ERROR` | Any other failure (errors that already carry a system code, such as `ECONNREFUSED`, keep it) |
 
