@@ -18,10 +18,13 @@ function createSearchParams(params: unknown): URLSearchParams {
 
     for (const [key, value] of Object.entries(params)) {
         if (Array.isArray(value)) {
-            for (const item of value) {
-                if (item !== null && item !== undefined) {
-                    queryParams.append(key, String(item));
-                }
+            // The API reads list params as one comma-separated value (`nat=us,gb`);
+            // repeated keys would only send one of them.
+            const items: string[] = value
+                .filter((item: unknown) => item !== null && item !== undefined)
+                .map((item: unknown) => String(item));
+            if (items.length > 0) {
+                queryParams.append(key, items.join(','));
             }
         } else if (value !== null && value !== undefined) {
             queryParams.append(key, String(value));
@@ -186,7 +189,8 @@ class RandomUser implements IRandomUser {
      * @returns Promise that resolves with the generated user data
      * @throws {RandomUserError} If the API returns an error or the request fails. `code` is
      *   `ABORT_ERROR` (aborted or timed out), `HTTP_ERROR` (non-2xx status, see `status`),
-     *   `API_ERROR` (error or unexpected response body), `PARAMS_ERROR` (params could not be
+     *   `API_ERROR` (error or unexpected response body), `PARSE_ERROR` (2xx response
+     *   body is not valid JSON), `PARAMS_ERROR` (params could not be
      *   serialised) or `NETWORK_ERROR` (any other failure; an underlying error that
      *   already has a `code`, such as node-fetch's `ECONNREFUSED`, keeps it).
      *
@@ -266,7 +270,14 @@ class RandomUser implements IRandomUser {
             }
 
             // Keep the timer running while the body is read, so the timeout covers it.
-            const json: unknown = await res.json();
+            const text: string = await res.text();
+            let json: unknown;
+            try {
+                json = JSON.parse(text);
+            } catch (error: unknown) {
+                const message = error instanceof Error ? error.message : describeValue(error);
+                throw createError(`Invalid JSON from the RandomUser API: ${message}`, 'PARSE_ERROR', res.status);
+            }
 
             if (!isObject(json)) {
                 throw createError('Unexpected response from the RandomUser API', 'API_ERROR', res.status);

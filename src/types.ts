@@ -58,7 +58,7 @@ export interface RandomUserParams {
  */
 export interface RandomUserError extends Error {
     /**
-     * One of `ABORT_ERROR`, `HTTP_ERROR`, `API_ERROR`, `PARAMS_ERROR` or `NETWORK_ERROR`,
+     * One of `ABORT_ERROR`, `HTTP_ERROR`, `API_ERROR`, `PARSE_ERROR`, `PARAMS_ERROR` or `NETWORK_ERROR`,
      * or the code of the underlying system error (for example `ECONNREFUSED`)
      */
     code?: string;

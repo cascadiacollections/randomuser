@@ -213,12 +213,18 @@ describe('RandomUser Client', function () {
 
     it('skips null and undefined values instead of sending "null"', async () => {
       await r.getUsersAsync({ results: null, seed: undefined, gender: 'female', nat: ['us', null, 'gb'] });
-      calls[0].url.should.equal('https://randomuser.me/api/?gender=female&nat=us&nat=gb');
+      calls[0].url.should.equal('https://randomuser.me/api/?gender=female&nat=us%2Cgb');
     });
 
-    it('keeps array params as repeated keys', async () => {
+    it('sends array params as one comma-separated value', async () => {
       await r.getUsersAsync({ inc: ['name', 'email'] });
-      calls[0].url.should.equal('https://randomuser.me/api/?inc=name&inc=email');
+      calls[0].url.should.equal('https://randomuser.me/api/?inc=name%2Cemail');
+      new URL(calls[0].url).searchParams.getAll('inc').should.eql(['name,email']);
+    });
+
+    it('leaves out empty arrays and arrays of only null or undefined', async () => {
+      await r.getUsersAsync({ nat: [], inc: [null, undefined], gender: 'male' });
+      calls[0].url.should.equal('https://randomuser.me/api/?gender=male');
     });
 
     it('rejects with a code when params cannot be serialised', async () => {
@@ -236,6 +242,16 @@ describe('RandomUser Client', function () {
   });
 
   describe('Responses', () => {
+    for (const [label, body] of [['an empty body', ''], ['an HTML page', '<html>maintenance</html>'], ['truncated JSON', '{"results": [']]) {
+      it(`rejects ${label} on a 200 with PARSE_ERROR`, async () => {
+        fetchImpl = async () => new Response(body, { status: 200 });
+        const error = await rejectionOf(r.getUsersAsync());
+        error.code.should.equal('PARSE_ERROR');
+        error.status.should.equal(200);
+        error.message.should.match(/Invalid JSON/);
+      });
+    }
+
     it('rejects an HTTP error status with HTTP_ERROR and the status', async () => {
       fetchImpl = async () => new Response('Service Unavailable', { status: 503, statusText: 'Service Unavailable' });
       const error = await rejectionOf(r.getUsersAsync());

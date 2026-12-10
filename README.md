@@ -185,10 +185,11 @@ uncaught exception.
 | `ABORT_ERROR` | The request was aborted by `signal` or timed out |
 | `HTTP_ERROR` | The API answered with a non-2xx status (in `error.status`) |
 | `API_ERROR` | The API returned an error, or a body without a `results` array |
+| `PARSE_ERROR` | The API answered 2xx with a body that is not valid JSON (for example an empty body) |
 | `PARAMS_ERROR` | The parameters could not be turned into a query string |
 | `NETWORK_ERROR` | Any other failure (errors that already carry a system code, such as `ECONNREFUSED`, keep it) |
 
-`null` and `undefined` parameter values are left out of the query string.
+`null` and `undefined` parameter values are left out of the query string. Array values are sent as one comma-separated value, as the API expects (`nat: ['us', 'gb']` becomes `nat=us,gb`); an empty array is left out.
 
 For full API documentation, see the [RandomUser.me API docs](https://randomuser.me/).
 
