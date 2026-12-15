@@ -125,7 +125,6 @@ interface IRandomUser {
 }
 
 class RandomUser implements IRandomUser {
-
     /**
      * Constructor.
      *
@@ -196,10 +195,10 @@ class RandomUser implements IRandomUser {
      *
      * @example
      * // Get 5 male users with a specific seed
-     * const users = await client.getUsersAsync({ 
-     *   seed: "foxie", 
-     *   results: 5, 
-     *   gender: "male" 
+     * const users = await client.getUsersAsync({
+     *   seed: "foxie",
+     *   results: 5,
+     *   gender: "male"
      * });
      *
      * @example
@@ -217,10 +216,7 @@ class RandomUser implements IRandomUser {
      *   throw error;
      * }
      */
-    public async getUsersAsync(
-        params?: RandomUserParams,
-        options?: AsyncRequestOptions
-    ): Promise<Result[]> {
+    public async getUsersAsync(params?: RandomUserParams, options?: AsyncRequestOptions): Promise<Result[]> {
         const timeout: number | undefined = normalizeTimeout(options?.timeout);
         const callerSignal: AbortSignal | undefined = options?.signal ?? undefined;
         let timeoutId: ReturnType<typeof setTimeout> | undefined;
@@ -292,7 +288,11 @@ class RandomUser implements IRandomUser {
             }
 
             if (!Array.isArray(json.results)) {
-                throw createError('Unexpected response from the RandomUser API: missing results', 'API_ERROR', res.status);
+                throw createError(
+                    'Unexpected response from the RandomUser API: missing results',
+                    'API_ERROR',
+                    res.status
+                );
             }
 
             return (json as unknown as IRandomUserResponse).results;

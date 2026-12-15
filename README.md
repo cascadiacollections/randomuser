@@ -36,12 +36,12 @@ const RandomUser = require('randomuser');
 const client = new RandomUser();
 
 // Get a single random user
-client.getUsersAsync().then(data => {
+client.getUsersAsync().then((data) => {
   console.log(data[0]); // User object with name, email, address, etc.
 });
 
 // Get multiple users with options
-client.getUsersAsync({ results: 3, gender: 'female' }).then(data => {
+client.getUsersAsync({ results: 3, gender: 'female' }).then((data) => {
   console.log(data); // Array of 3 female user objects
 });
 ```
@@ -88,26 +88,22 @@ const client = new RandomUser();
 
 // Async/await with options
 async function getRandomUsers() {
-  const data = await client.getUsersAsync({ seed: "foxie", results: 5, gender: "male" });
+  const data = await client.getUsersAsync({ seed: 'foxie', results: 5, gender: 'male' });
   console.log(data);
 }
 
 // Promise-based without options
-client.getUsersAsync()
-  .then(data => {
-    console.log(data);
-  });
+client.getUsersAsync().then((data) => {
+  console.log(data);
+});
 
 // With request cancellation
 async function getRandomUsersWithTimeout() {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 5000); // 5 second timeout
-  
+
   try {
-    const data = await client.getUsersAsync(
-      { results: 10 },
-      { signal: controller.signal }
-    );
+    const data = await client.getUsersAsync({ results: 10 }, { signal: controller.signal });
     clearTimeout(timeoutId);
     console.log(data);
   } catch (error) {
@@ -140,12 +136,12 @@ const RandomUser = require('randomuser');
 const client = new RandomUser();
 
 // With options
-client.getUsers({ seed: "foxie", results: 5, gender: "male" }, data => {
+client.getUsers({ seed: 'foxie', results: 5, gender: 'male' }, (data) => {
   console.log(data);
 });
 
 // Without options
-client.getUsers(data => {
+client.getUsers((data) => {
   console.log(data);
 });
 ```
@@ -159,34 +155,34 @@ uncaught exception.
 
 #### Common Parameters
 
-| Parameter | Type | Description |
-|-----------|------|-------------|
-| `results` | `number` or `string` | Number of results to return (default: 1) |
-| `gender` | `string` | Filter by gender ("male" or "female") |
-| `seed` | `string` | Generate consistent results for the same seed value |
-| `page` | `number` or `string` | Page number for pagination |
-| `nat` | `string` or `string[]` | Nationality filter (e.g., "us", "gb", "fr") |
-| `inc` | `string` or `string[]` | Include only these fields |
-| `exc` | `string` or `string[]` | Exclude these fields |
+| Parameter | Type                   | Description                                         |
+| --------- | ---------------------- | --------------------------------------------------- |
+| `results` | `number` or `string`   | Number of results to return (default: 1)            |
+| `gender`  | `string`               | Filter by gender ("male" or "female")               |
+| `seed`    | `string`               | Generate consistent results for the same seed value |
+| `page`    | `number` or `string`   | Page number for pagination                          |
+| `nat`     | `string` or `string[]` | Nationality filter (e.g., "us", "gb", "fr")         |
+| `inc`     | `string` or `string[]` | Include only these fields                           |
+| `exc`     | `string` or `string[]` | Exclude these fields                                |
 
 #### Async API Options
 
-| Option | Type | Description |
-|--------|------|-------------|
-| `signal` | `AbortSignal` | Signal for request cancellation via AbortController |
-| `timeout` | `number` | Timeout in milliseconds after which the request will be cancelled, including reading the response body. Values that are not finite and positive disable it; values above 2147483647 are capped. Works together with `signal`. |
+| Option    | Type          | Description                                                                                                                                                                                                                   |
+| --------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `signal`  | `AbortSignal` | Signal for request cancellation via AbortController                                                                                                                                                                           |
+| `timeout` | `number`      | Timeout in milliseconds after which the request will be cancelled, including reading the response body. Values that are not finite and positive disable it; values above 2147483647 are capped. Works together with `signal`. |
 
 #### Errors
 
 `getUsersAsync` rejects with an `Error` whose `code` says what went wrong:
 
-| Code | Meaning |
-|------|---------|
-| `ABORT_ERROR` | The request was aborted by `signal` or timed out |
-| `HTTP_ERROR` | The API answered with a non-2xx status (in `error.status`) |
-| `API_ERROR` | The API returned an error, or a body without a `results` array |
-| `PARSE_ERROR` | The API answered 2xx with a body that is not valid JSON (for example an empty body) |
-| `PARAMS_ERROR` | The parameters could not be turned into a query string |
+| Code            | Meaning                                                                                      |
+| --------------- | -------------------------------------------------------------------------------------------- |
+| `ABORT_ERROR`   | The request was aborted by `signal` or timed out                                             |
+| `HTTP_ERROR`    | The API answered with a non-2xx status (in `error.status`)                                   |
+| `API_ERROR`     | The API returned an error, or a body without a `results` array                               |
+| `PARSE_ERROR`   | The API answered 2xx with a body that is not valid JSON (for example an empty body)          |
+| `PARAMS_ERROR`  | The parameters could not be turned into a query string                                       |
 | `NETWORK_ERROR` | Any other failure (errors that already carry a system code, such as `ECONNREFUSED`, keep it) |
 
 `null` and `undefined` parameter values are left out of the query string. Array values are sent as one comma-separated value, as the API expects (`nat: ['us', 'gb']` becomes `nat=us,gb`); an empty array is left out.

@@ -10,20 +10,10 @@
   "env": {
     "builtin": true
   },
-  "ignorePatterns": [
-    "**/*.d.ts",
-    "lib/**",
-    "lib-*/**",
-    "dist/**",
-    "temp/**",
-    "coverage/**"
-  ],
+  "ignorePatterns": ["**/*.d.ts", "lib/**", "lib-*/**", "dist/**", "temp/**", "coverage/**"],
   "overrides": [
     {
-      "files": [
-        "**/*.ts",
-        "**/*.tsx"
-      ],
+      "files": ["**/*.ts", "**/*.tsx"],
       "rules": {
         "@rushstack/no-new-null": "warn",
         "@rushstack/prefer-ecmascript-private-members": "warn",
@@ -44,17 +34,7 @@
         "no-bitwise": [
           "warn",
           {
-            "allow": [
-              "^",
-              "<<",
-              ">>",
-              ">>>",
-              "^=",
-              "<<=",
-              ">>=",
-              ">>>=",
-              "~"
-            ]
+            "allow": ["^", "<<", ">>", ">>>", "^=", "<<=", ">>=", ">>>=", "~"]
           }
         ],
         "no-caller": "error",
@@ -165,14 +145,8 @@
           }
         ]
       },
-      "jsPlugins": [
-        "@rushstack/eslint-plugin",
-        "@rushstack/eslint-plugin-security"
-      ],
-      "plugins": [
-        "typescript",
-        "promise"
-      ]
+      "jsPlugins": ["@rushstack/eslint-plugin", "@rushstack/eslint-plugin-security"],
+      "plugins": ["typescript", "promise"]
     },
     {
       "files": [
@@ -191,9 +165,7 @@
         "no-new": "off",
         "@rushstack/typedef-var": "off"
       },
-      "jsPlugins": [
-        "@rushstack/eslint-plugin"
-      ]
+      "jsPlugins": ["@rushstack/eslint-plugin"]
     }
   ]
 }

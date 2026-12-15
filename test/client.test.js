@@ -228,13 +228,15 @@ describe('RandomUser Client', function () {
     });
 
     it('rejects with a code when params cannot be serialised', async () => {
-      const error = await rejectionOf(r.getUsersAsync({
-        seed: {
-          toString() {
-            throw new Error('nope');
+      const error = await rejectionOf(
+        r.getUsersAsync({
+          seed: {
+            toString() {
+              throw new Error('nope');
+            }
           }
-        }
-      }));
+        })
+      );
       error.should.be.an.instanceOf(Error);
       error.code.should.equal('PARAMS_ERROR');
       calls.should.have.length(0);
@@ -242,7 +244,11 @@ describe('RandomUser Client', function () {
   });
 
   describe('Responses', () => {
-    for (const [label, body] of [['an empty body', ''], ['an HTML page', '<html>maintenance</html>'], ['truncated JSON', '{"results": [']]) {
+    for (const [label, body] of [
+      ['an empty body', ''],
+      ['an HTML page', '<html>maintenance</html>'],
+      ['truncated JSON', '{"results": [']
+    ]) {
       it(`rejects ${label} on a 200 with PARSE_ERROR`, async () => {
         fetchImpl = async () => new Response(body, { status: 200 });
         const error = await rejectionOf(r.getUsersAsync());
