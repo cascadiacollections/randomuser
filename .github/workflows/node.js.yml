@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   pull_request:
-    branches: [ main ]
+    branches: [main]
 
 permissions:
   contents: read
@@ -23,30 +23,33 @@ jobs:
         node-version: [22, 24]
 
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v7
-      
-    - name: Setup Node.js ${{ matrix.node-version }}
-      uses: actions/setup-node@v7
-      with:
-        node-version: ${{ matrix.node-version }}
-        cache: 'yarn'
-        
-    - name: Install dependencies
-      run: yarn install --immutable
-      
-    - name: Build project
-      run: yarn build:ci
-      
-    - name: Run tests
-      run: yarn test
-      
-    - name: Create package
-      run: yarn pack
-      
-    - name: Archive production artifacts
-      uses: actions/upload-artifact@v7
-      with:
-        name: package-${{ matrix.node-version }}-${{ github.run_id }}-${{ github.run_number }}-${{ github.sha }}
-        path: "*.tgz"
-        retention-days: 30
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: 'yarn'
+
+      - name: Install dependencies
+        run: yarn install --immutable
+
+      - name: Check formatting
+        run: yarn format:check
+
+      - name: Build project
+        run: yarn build:ci
+
+      - name: Run tests
+        run: yarn test
+
+      - name: Create package
+        run: yarn pack
+
+      - name: Archive production artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: package-${{ matrix.node-version }}-${{ github.run_id }}-${{ github.run_number }}-${{ github.sha }}
+          path: '*.tgz'
+          retention-days: 30

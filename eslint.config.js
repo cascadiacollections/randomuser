@@ -73,10 +73,7 @@ module.exports = [
   {
     files: ['src/types.ts'],
     rules: {
-      '@typescript-eslint/naming-convention': [
-        'warn',
-        ...expandNamingConventionSelectors(publishedTypeNamingSelectors)
-      ]
+      '@typescript-eslint/naming-convention': ['warn', ...expandNamingConventionSelectors(publishedTypeNamingSelectors)]
     }
   }
 ];

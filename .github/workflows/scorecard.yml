@@ -10,7 +10,7 @@ on:
   branch_protection_rule:
   # Kept weekly so the Maintained check is refreshed even when the branch is quiet.
   schedule:
-    - cron: "17 6 * * 1"
+    - cron: '17 6 * * 1'
   push:
     branches: [main]
 
