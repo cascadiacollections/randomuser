@@ -52,24 +52,34 @@ function describeValue(value: unknown): string {
 }
 
 function normalizeError(error: unknown): RandomUserError {
-    let randomUserError: RandomUserError;
+    if (!(error instanceof Error)) {
+        return createError(`Request failed: ${describeValue(error)}`, 'NETWORK_ERROR');
+    }
 
-    if (error instanceof Error && Object.isExtensible(error)) {
-        randomUserError = error;
-    } else if (error instanceof Error) {
-        randomUserError = new Error(error.message);
-        randomUserError.name = error.name;
+    const existing: unknown = (error as RandomUserError).code;
+    let code: string;
+    if (error.name === 'AbortError' || error.name === 'TimeoutError') {
+        code = 'ABORT_ERROR';
+    } else if (typeof existing === 'string' && existing !== '') {
+        code = existing;
     } else {
-        randomUserError = new Error(`Request failed: ${describeValue(error)}`);
+        code = 'NETWORK_ERROR';
     }
 
-    if (randomUserError.name === 'AbortError') {
-        randomUserError.code = 'ABORT_ERROR';
-    } else if (!randomUserError.code) {
-        randomUserError.code = 'NETWORK_ERROR';
+    if (existing !== code) {
+        try {
+            (error as RandomUserError).code = code;
+        } catch {
+            // Frozen, or `code` is read-only (DOMException's numeric `code` getter).
+        }
+    }
+    if ((error as RandomUserError).code === code) {
+        return error;
     }
 
-    return randomUserError;
+    const copy: RandomUserError = createError(error.message, code);
+    copy.name = error.name;
+    return copy;
 }
 
 function normalizeTimeout(timeout: unknown): number | undefined {
@@ -87,11 +97,19 @@ function apiErrorMessage(json: Record<string, unknown>): string | undefined {
     return typeof json.error === 'string' && json.error !== '' ? json.error : undefined;
 }
 
+/**
+ * node-fetch 2's `text()` keeps a leading byte order mark, which `JSON.parse` rejects.
+ * WHATWG fetch drops it, so do the same.
+ */
+function stripBom(text: string): string {
+    return text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
+}
+
 async function httpError(res: fetch.Response): Promise<RandomUserError> {
     let message: string | undefined;
 
     try {
-        const body: unknown = JSON.parse(await res.text());
+        const body: unknown = JSON.parse(stripBom(await res.text()));
         if (isObject(body)) {
             message = apiErrorMessage(body);
         }
@@ -266,7 +284,7 @@ class RandomUser implements IRandomUser {
             }
 
             // Keep the timer running while the body is read, so the timeout covers it.
-            const text: string = await res.text();
+            const text: string = stripBom(await res.text());
             let json: unknown;
             try {
                 json = JSON.parse(text);
