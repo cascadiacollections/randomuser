@@ -314,6 +314,44 @@ describe('RandomUser Client', function () {
         error.code.should.equal('NETWORK_ERROR');
       });
     }
+    it('accepts a 200 JSON body that starts with a byte order mark', async () => {
+      fetchImpl = async () => new Response('\ufeff' + JSON.stringify({ results: USERS }), { status: 200 });
+      const users = await r.getUsersAsync();
+      users.should.eql(USERS);
+    });
+
+    it('reads the error message from an HTTP error body that starts with a byte order mark', async () => {
+      fetchImpl = async () => new Response('\ufeff{"error":"Too many requests"}', { status: 429 });
+      const error = await rejectionOf(r.getUsersAsync());
+      error.code.should.equal('HTTP_ERROR');
+      error.message.should.equal('Too many requests');
+    });
+
+    for (const [label, value, code] of [
+      // DOMException's `code` is a read-only numeric getter, so it cannot be overwritten.
+      ['a DOMException AbortError', new DOMException('This operation was aborted', 'AbortError'), 'ABORT_ERROR'],
+      ['a DOMException TimeoutError', new DOMException('The operation timed out.', 'TimeoutError'), 'ABORT_ERROR'],
+      ['a DOMException NetworkError', new DOMException('Network failure', 'NetworkError'), 'NETWORK_ERROR'],
+      [
+        'a frozen error with a system code',
+        Object.freeze(Object.assign(new Error('refused'), { code: 'ECONNREFUSED' })),
+        'ECONNREFUSED'
+      ],
+      [
+        'an error with a read-only empty code',
+        Object.defineProperty(new Error('read-only'), 'code', { value: '', writable: false }),
+        'NETWORK_ERROR'
+      ]
+    ]) {
+      it(`normalises ${label} into an Error with code ${code}`, async () => {
+        fetchImpl = () => Promise.reject(value);
+        const error = await rejectionOf(r.getUsersAsync());
+        error.should.be.an.instanceOf(Error);
+        error.code.should.equal(code);
+        error.name.should.equal(value.name);
+        error.message.should.equal(value.message);
+      });
+    }
   });
 
   describe('Abort and timeout', () => {

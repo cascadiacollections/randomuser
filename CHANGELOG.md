@@ -45,5 +45,11 @@ The first release since 1.2.2 (September 2021).
   after the response arrives.
 - A response without a `results` array, or with an `error` field, is reported as an
   error instead of passing `undefined` to the callback.
+- A response body that starts with a UTF-8 byte order mark is parsed as JSON, as
+  WHATWG `fetch` does, instead of failing with `PARSE_ERROR`.
+- `code` is always a string. A `DOMException` (whose `code` is a read-only number)
+  now rejects with `ABORT_ERROR` for `AbortError` and `TimeoutError`, and
+  `NETWORK_ERROR` otherwise, instead of a `TypeError` or a numeric `code`. A frozen
+  error keeps its system code, such as `ECONNREFUSED`.
 
 [1.3.0]: https://github.com/cascadiacollections/randomuser/compare/v1.2.2...v1.3.0
