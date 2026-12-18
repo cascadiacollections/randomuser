@@ -3,7 +3,7 @@
 /**
  * Loads the classic compiler when a tool imports the `typescript` package root.
  *
- * The `typescript` dependency is 7.1.1-rc. That package's root export is only
+ * The `typescript` dependency is 7.1.2. That package's root export is only
  * `{ version }`. The compiler API is `typescript/sync` (and the other
  * `typescript/*` entry points). typescript-eslint 8.56, ts-api-utils, and
  * Heft's lint plugin still import `typescript` and expect `createProgram` /
