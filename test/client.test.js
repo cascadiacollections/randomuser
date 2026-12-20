@@ -379,6 +379,16 @@ describe('RandomUser Client', function () {
       const error = await rejectionOf(r.getUsersAsync({}, { timeout: 10 }));
       error.code.should.equal('ABORT_ERROR');
     });
+    it('preserves timeouts while reading an HTTP error body', async () => {
+      fetchImpl = async (_url, options) => ({
+        ok: false,
+        status: 503,
+        text: () => rejectOnAbort(options.signal)
+      });
+      const error = await rejectionOf(r.getUsersAsync({}, { timeout: 10 }));
+      error.code.should.equal('ABORT_ERROR');
+    });
+
 
     it('applies the timeout when a caller signal is also given', async () => {
       fetchImpl = hangingFetch;

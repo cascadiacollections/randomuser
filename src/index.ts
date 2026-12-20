@@ -51,6 +51,10 @@ function describeValue(value: unknown): string {
     }
 }
 
+function isAbortError(error: unknown): boolean {
+    return error instanceof Error && (error.name === 'AbortError' || error.name === 'TimeoutError');
+}
+
 function normalizeError(error: unknown): RandomUserError {
     if (!(error instanceof Error)) {
         return createError(`Request failed: ${describeValue(error)}`, 'NETWORK_ERROR');
@@ -58,7 +62,7 @@ function normalizeError(error: unknown): RandomUserError {
 
     const existing: unknown = (error as RandomUserError).code;
     let code: string;
-    if (error.name === 'AbortError' || error.name === 'TimeoutError') {
+    if (isAbortError(error)) {
         code = 'ABORT_ERROR';
     } else if (typeof existing === 'string' && existing !== '') {
         code = existing;
@@ -113,7 +117,10 @@ async function httpError(res: fetch.Response): Promise<RandomUserError> {
         if (isObject(body)) {
             message = apiErrorMessage(body);
         }
-    } catch {
+    } catch (error: unknown) {
+        if (isAbortError(error)) {
+            throw error;
+        }
         // Not JSON (or unreadable): fall back to the status line.
     }
 
