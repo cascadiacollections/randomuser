@@ -389,7 +389,6 @@ describe('RandomUser Client', function () {
       error.code.should.equal('ABORT_ERROR');
     });
 
-
     it('applies the timeout when a caller signal is also given', async () => {
       fetchImpl = hangingFetch;
       const controller = new AbortController();
