@@ -58,6 +58,9 @@
     "**/mocha/glob": "^14.0.6",
     "**/@jest/reporters/glob": "^14.0.6",
     "**/jest-runtime/glob": "^14.0.6",
-    "**/jest-config/glob": "^14.0.6"
+    "**/jest-config/glob": "^14.0.6",
+    "**/babel-plugin-istanbul/test-exclude": "^7.0.2",
+    "**/test-exclude/glob": "^14.0.6",
+    "**/test-exclude/minimatch": "^11.0.11"
   }
 }
