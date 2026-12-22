@@ -305,7 +305,15 @@ describe('RandomUser Client', function () {
     for (const [label, value] of [
       ['a string', 'socket hang up'],
       ['undefined', undefined],
-      ['a null-prototype object', Object.create(null)]
+      ['a null-prototype object', Object.create(null)],
+      [
+        'a throwing toStringTag getter',
+        {
+          get [Symbol.toStringTag]() {
+            throw new Error('no tag');
+          }
+        }
+      ]
     ]) {
       it(`normalises a fetch rejection with ${label} into an Error`, async () => {
         fetchImpl = () => Promise.reject(value);
