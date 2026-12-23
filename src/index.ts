@@ -47,7 +47,8 @@ function describeValue(value: unknown): string {
     try {
         return String(value);
     } catch {
-        return Object.prototype.toString.call(value);
+        // Object.prototype.toString can also throw when reading Symbol.toStringTag.
+        return 'Unknown error';
     }
 }
 
