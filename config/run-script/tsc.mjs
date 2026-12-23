@@ -67,6 +67,9 @@ export async function runAsync(options) {
       const onData = (chunk) => {
         const text = chunk.toString();
         process.stdout.write(text);
+        if (settled) {
+          return;
+        }
         buffer += text;
         const match = buffer.match(/Found (\d+) errors?\./);
         if (match) {
@@ -87,8 +90,12 @@ export async function runAsync(options) {
       });
     }
 
-    child.on('error', reject);
+    child.on('error', (error) => {
+      runOptions.abortSignal.removeEventListener('abort', onAbort);
+      reject(error);
+    });
     child.on('close', (code, signal) => {
+      runOptions.abortSignal.removeEventListener('abort', onAbort);
       if (signal && !settled) {
         reject(new Error(`tsc aborted by signal ${signal}`));
         return;
