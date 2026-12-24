@@ -1,4 +1,5 @@
 import fetch = require('node-fetch');
+import { types } from 'util';
 import { URLSearchParams } from 'url';
 import type { IRandomUserResponse, Result, RandomUserParams, RandomUserError, AsyncRequestOptions } from './types';
 
@@ -53,11 +54,13 @@ function describeValue(value: unknown): string {
 }
 
 function isAbortError(error: unknown): boolean {
-    return error instanceof Error && (error.name === 'AbortError' || error.name === 'TimeoutError');
+    return (error instanceof Error || types.isNativeError(error)) && (error.name === 'AbortError' || error.name === 'TimeoutError');
 }
 
 function normalizeError(error: unknown): RandomUserError {
-    if (!(error instanceof Error)) {
+    // Errors from other contexts need a local copy to satisfy instanceof Error.
+    const local = error instanceof Error;
+    if (!local && !types.isNativeError(error)) {
         return createError(`Request failed: ${describeValue(error)}`, 'NETWORK_ERROR');
     }
 
@@ -71,14 +74,14 @@ function normalizeError(error: unknown): RandomUserError {
         code = 'NETWORK_ERROR';
     }
 
-    if (existing !== code) {
+    if (local && existing !== code) {
         try {
             (error as RandomUserError).code = code;
         } catch {
             // Frozen, or `code` is read-only (DOMException's numeric `code` getter).
         }
     }
-    if ((error as RandomUserError).code === code) {
+    if (local && (error as RandomUserError).code === code) {
         return error;
     }
 

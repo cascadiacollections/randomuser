@@ -341,6 +341,11 @@ describe('RandomUser Client', function () {
       ['a DOMException TimeoutError', new DOMException('The operation timed out.', 'TimeoutError'), 'ABORT_ERROR'],
       ['a DOMException NetworkError', new DOMException('Network failure', 'NetworkError'), 'NETWORK_ERROR'],
       [
+        'a system error from another context',
+        require('node:vm').runInNewContext("Object.assign(new Error('refused'), { code: 'ECONNREFUSED' })"),
+        'ECONNREFUSED'
+      ],
+      [
         'a frozen error with a system code',
         Object.freeze(Object.assign(new Error('refused'), { code: 'ECONNREFUSED' })),
         'ECONNREFUSED'
