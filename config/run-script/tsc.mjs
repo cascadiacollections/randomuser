@@ -71,7 +71,7 @@ export async function runAsync(options) {
           return;
         }
         buffer += text;
-        const match = buffer.match(/Found (\d+) errors?\./);
+        const match = buffer.match(/(?:^|\r?\n)[^\r\n]*Found (\d+) errors?\. Watching for file changes\.\r?\n/);
         if (match) {
           const errors = Number(match[1]);
           buffer = '';

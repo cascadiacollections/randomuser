@@ -203,4 +203,59 @@ describe('Heft tsc run-script (watch mode)', function () {
     should.exist(err);
     /** @type {Error} */ (err).message.should.match(/tsc failed with exit code 1/);
   });
+
+  it('ignores "Found 0 errors." inside a diagnostic line and fails on the watch summary', async () => {
+    const { runAsync } = await import(TSC_SCRIPT_URL);
+
+    const fakeTsc = `
+      const fs = require('node:fs');
+      const path = require('node:path');
+      const exited = path.join(process.cwd(), 'exited');
+      process.on('SIGTERM', () => {
+        fs.writeFileSync(exited, 'SIGTERM');
+        process.exit(0);
+      });
+      process.stdout.write(
+        'src/index.ts(1,1): error TS2322: Type \\'"Found 0 errors."\\' is not assignable to type \\'"ok"\\'.\\n'
+      );
+      process.stdout.write('03:00:00 AM - Found 1 error. Watching for file changes.\\n');
+      setInterval(() => {}, 1000);
+    `;
+
+    const dir = createFakeWorkspace(fakeTsc);
+    tempDirs.push(dir);
+    const controller = new AbortController();
+
+    const originalWrite = process.stdout.write.bind(process.stdout);
+    /** @type {typeof process.stdout.write} */
+    const silentWrite = (_chunk, ...rest) => {
+      const cb = rest.find((arg) => typeof arg === 'function');
+      if (cb) {
+        cb();
+      }
+      return true;
+    };
+    process.stdout.write = silentWrite;
+
+    let err;
+    try {
+      await runAsync({
+        heftTaskSession: {
+          logger: { terminal: { writeLine() {} } },
+          parameters: { watch: true }
+        },
+        heftConfiguration: { buildFolderPath: dir },
+        runOptions: { abortSignal: controller.signal }
+      });
+    } catch (error) {
+      err = error;
+    } finally {
+      process.stdout.write = originalWrite;
+      controller.abort();
+      await waitFor(() => fs.existsSync(path.join(dir, 'exited'))).catch(() => {});
+    }
+
+    should.exist(err);
+    /** @type {Error} */ (err).message.should.match(/tsc failed with exit code 1/);
+  });
 });
