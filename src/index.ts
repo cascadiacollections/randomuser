@@ -54,7 +54,10 @@ function describeValue(value: unknown): string {
 }
 
 function isAbortError(error: unknown): boolean {
-    return (error instanceof Error || types.isNativeError(error)) && (error.name === 'AbortError' || error.name === 'TimeoutError');
+    return (
+        (error instanceof Error || types.isNativeError(error)) &&
+        (error.name === 'AbortError' || error.name === 'TimeoutError')
+    );
 }
 
 function normalizeError(error: unknown): RandomUserError {
