@@ -281,10 +281,16 @@ class RandomUser implements IRandomUser {
 
                 if (!callerSignal) {
                     signal = controller.signal;
-                } else if (typeof AbortSignal.any === 'function') {
+                } else if (typeof AbortSignal.any === 'function' && callerSignal instanceof AbortSignal) {
                     signal = AbortSignal.any([callerSignal, controller.signal]);
-                } else {
-                    // AbortSignal.any is unavailable: forward the caller's abort by hand.
+                } else if (
+                    typeof callerSignal === 'object' &&
+                    typeof callerSignal.addEventListener === 'function' &&
+                    typeof callerSignal.removeEventListener === 'function'
+                ) {
+                    // AbortSignal.any is unavailable or the caller passed a non-native
+                    // AbortSignal (such as abort-controller or a cross-realm signal):
+                    // forward the caller's abort by hand.
                     const forwardAbort = (): void => controller.abort();
                     if (callerSignal.aborted) {
                         forwardAbort();
@@ -293,6 +299,8 @@ class RandomUser implements IRandomUser {
                         removeAbortForwarder = () => callerSignal.removeEventListener('abort', forwardAbort);
                     }
                     signal = controller.signal;
+                } else {
+                    signal = callerSignal;
                 }
             }
 
