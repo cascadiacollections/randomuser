@@ -457,6 +457,66 @@ describe('RandomUser Client', function () {
       });
     });
 
+    describe('with a non-native AbortSignal', () => {
+      /** Minimal non-native AbortController/AbortSignal (like abort-controller or a cross-realm signal). */
+      function createForeignController() {
+        class ForeignAbortSignal extends EventTarget {
+          constructor() {
+            super();
+            this.aborted = false;
+            this.removed = 0;
+          }
+          /** @param {string} type @param {EventListenerOrEventListenerObject} listener */
+          removeEventListener(type, listener) {
+            if (type === 'abort') {
+              this.removed += 1;
+            }
+            return super.removeEventListener(type, listener);
+          }
+        }
+        Object.defineProperty(ForeignAbortSignal, 'name', { value: 'AbortSignal' });
+        const signal = new ForeignAbortSignal();
+        return {
+          signal: /** @type {any} */ (signal),
+          abort() {
+            signal.aborted = true;
+            signal.dispatchEvent(new Event('abort'));
+          }
+        };
+      }
+
+      it('resolves and cleans up the abort listener when combined with a timeout', async () => {
+        const controller = createForeignController();
+        const users = await r.getUsersAsync({}, { signal: controller.signal, timeout: 60000 });
+        users.should.eql(USERS);
+        controller.signal.removed.should.equal(1);
+      });
+
+      it('applies the timeout with a non-native caller signal', async () => {
+        fetchImpl = hangingFetch;
+        const controller = createForeignController();
+        const error = await rejectionOf(r.getUsersAsync({}, { signal: controller.signal, timeout: 10 }));
+        error.code.should.equal('ABORT_ERROR');
+        controller.signal.removed.should.equal(1);
+      });
+
+      it('forwards a non-native caller abort when a timeout is also given', async () => {
+        fetchImpl = hangingFetch;
+        const controller = createForeignController();
+        setTimeout(() => controller.abort(), 10);
+        const error = await rejectionOf(r.getUsersAsync({}, { signal: controller.signal, timeout: 60000 }));
+        error.code.should.equal('ABORT_ERROR');
+      });
+
+      it('forwards an already-aborted non-native caller signal when a timeout is also given', async () => {
+        fetchImpl = hangingFetch;
+        const controller = createForeignController();
+        controller.abort();
+        const error = await rejectionOf(r.getUsersAsync({}, { signal: controller.signal, timeout: 60000 }));
+        error.code.should.equal('ABORT_ERROR');
+      });
+    });
+
     for (const timeout of [0, -1, NaN, Infinity, -Infinity, 2 ** 40]) {
       it(`does not abort early for timeout ${timeout}`, async () => {
         fetchImpl = slowFetch(30);
