@@ -60,6 +60,15 @@ function isAbortError(error: unknown): boolean {
     );
 }
 
+function readErrorCode(error: RandomUserError): unknown {
+    try {
+        return error.code;
+    } catch {
+        // A throwing getter must not replace the original fetch failure.
+        return undefined;
+    }
+}
+
 function normalizeError(error: unknown): RandomUserError {
     // Errors from other contexts need a local copy to satisfy instanceof Error.
     const local = error instanceof Error;
@@ -67,7 +76,7 @@ function normalizeError(error: unknown): RandomUserError {
         return createError(`Request failed: ${describeValue(error)}`, 'NETWORK_ERROR');
     }
 
-    const existing: unknown = (error as RandomUserError).code;
+    const existing: unknown = readErrorCode(error);
     let code: string;
     if (isAbortError(error)) {
         code = 'ABORT_ERROR';
@@ -84,7 +93,7 @@ function normalizeError(error: unknown): RandomUserError {
             // Frozen, or `code` is read-only (DOMException's numeric `code` getter).
         }
     }
-    if (local && (error as RandomUserError).code === code) {
+    if (local && readErrorCode(error) === code) {
         return error;
     }
 

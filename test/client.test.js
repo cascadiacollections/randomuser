@@ -351,6 +351,15 @@ describe('RandomUser Client', function () {
         'ECONNREFUSED'
       ],
       [
+        'an error with a throwing code getter',
+        Object.defineProperty(new Error('offline'), 'code', {
+          get() {
+            throw new Error('unreadable code');
+          }
+        }),
+        'NETWORK_ERROR'
+      ],
+      [
         'an error with a read-only empty code',
         Object.defineProperty(new Error('read-only'), 'code', { value: '', writable: false }),
         'NETWORK_ERROR'
