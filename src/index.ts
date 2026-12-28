@@ -53,11 +53,19 @@ function describeValue(value: unknown): string {
     }
 }
 
-function isAbortError(error: unknown): boolean {
-    return (
-        (error instanceof Error || types.isNativeError(error)) &&
-        (error.name === 'AbortError' || error.name === 'TimeoutError')
-    );
+function readErrorName(error: unknown): string | undefined {
+    if (!(error instanceof Error || types.isNativeError(error))) {
+        return undefined;
+    }
+    try {
+        return error.name;
+    } catch {
+        return undefined;
+    }
+}
+
+function isAbortName(name: string | undefined): boolean {
+    return name === 'AbortError' || name === 'TimeoutError';
 }
 
 function readErrorCode(error: RandomUserError): unknown {
@@ -77,8 +85,9 @@ function normalizeError(error: unknown): RandomUserError {
     }
 
     const existing: unknown = readErrorCode(error);
+    const name = readErrorName(error);
     let code: string;
-    if (isAbortError(error)) {
+    if (isAbortName(name)) {
         code = 'ABORT_ERROR';
     } else if (typeof existing === 'string' && existing !== '') {
         code = existing;
@@ -86,6 +95,10 @@ function normalizeError(error: unknown): RandomUserError {
         code = 'NETWORK_ERROR';
     }
 
+    // Return a usable Error even when the original name getter throws.
+    if (name === undefined) {
+        return createError(error.message, code);
+    }
     if (local && existing !== code) {
         try {
             (error as RandomUserError).code = code;
@@ -98,7 +111,7 @@ function normalizeError(error: unknown): RandomUserError {
     }
 
     const copy: RandomUserError = createError(error.message, code);
-    copy.name = error.name;
+    copy.name = name;
     return copy;
 }
 
@@ -134,7 +147,7 @@ async function httpError(res: fetch.Response): Promise<RandomUserError> {
             message = apiErrorMessage(body);
         }
     } catch (error: unknown) {
-        if (isAbortError(error)) {
+        if (isAbortName(readErrorName(error))) {
             throw error;
         }
         // Not JSON (or unreadable): fall back to the status line.

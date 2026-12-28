@@ -376,6 +376,19 @@ describe('RandomUser Client', function () {
     }
   });
 
+  it('preserves a network failure when the error name getter throws', async () => {
+    const failure = Object.defineProperty(new Error('offline'), 'name', {
+      get() {
+        throw new Error('unreadable name');
+      }
+    });
+    fetchImpl = () => Promise.reject(failure);
+    const error = await rejectionOf(r.getUsersAsync());
+    error.message.should.equal('offline');
+    error.code.should.equal('NETWORK_ERROR');
+    error.name.should.equal('Error');
+  });
+
   describe('Abort and timeout', () => {
     it('should handle pre-aborted controller', async () => {
       fetchImpl = hangingFetch;
