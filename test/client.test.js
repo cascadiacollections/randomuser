@@ -389,6 +389,75 @@ describe('RandomUser Client', function () {
     error.name.should.equal('Error');
   });
 
+  it('preserves the error code when a copied fetch error has a throwing message getter', async () => {
+    const failure = require('node:vm').runInNewContext(
+      "Object.defineProperty(Object.assign(new Error('refused'), { code: 'ECONNREFUSED' }), 'message', { get() { throw new Error('unreadable message'); } })"
+    );
+    fetchImpl = () => Promise.reject(failure);
+    const error = await rejectionOf(r.getUsersAsync());
+    should(error).be.an.instanceOf(Error);
+    should(error.code).equal('ECONNREFUSED');
+    should(error.message).equal('Unknown error');
+    should(error.name).equal('Error');
+  });
+
+  it('preserves NETWORK_ERROR when both name and message getters throw', async () => {
+    const failure = new Error('offline');
+    Object.defineProperty(failure, 'name', {
+      get() {
+        throw new Error('unreadable name');
+      }
+    });
+    Object.defineProperty(failure, 'message', {
+      get() {
+        throw new Error('unreadable message');
+      }
+    });
+    fetchImpl = () => Promise.reject(failure);
+    const error = await rejectionOf(r.getUsersAsync());
+    should(error).be.an.instanceOf(Error);
+    should(error.code).equal('NETWORK_ERROR');
+    should(error.message).equal('Unknown error');
+    should(error.name).equal('Error');
+  });
+
+  it('preserves PARAMS_ERROR when a parameter error has a throwing message getter', async () => {
+    const paramError = Object.defineProperty(new Error('bad param'), 'message', {
+      get() {
+        throw new Error('unreadable param message');
+      }
+    });
+    const error = await rejectionOf(
+      r.getUsersAsync({
+        seed: {
+          toString() {
+            throw paramError;
+          }
+        }
+      })
+    );
+    should(error).be.an.instanceOf(Error);
+    should(error.code).equal('PARAMS_ERROR');
+    should(error.message).equal('Invalid request parameters: Unknown error');
+    calls.should.have.length(0);
+  });
+
+  it('preserves ABORT_ERROR when a read-only abort error has a throwing message getter', async () => {
+    const failure = Object.freeze(
+      Object.defineProperty(Object.assign(new Error('aborted'), { name: 'AbortError' }), 'message', {
+        get() {
+          throw new Error('unreadable abort message');
+        }
+      })
+    );
+    fetchImpl = () => Promise.reject(failure);
+    const error = await rejectionOf(r.getUsersAsync());
+    should(error).be.an.instanceOf(Error);
+    should(error.code).equal('ABORT_ERROR');
+    should(error.name).equal('AbortError');
+    should(error.message).equal('Unknown error');
+  });
+
   describe('Abort and timeout', () => {
     it('should handle pre-aborted controller', async () => {
       fetchImpl = hangingFetch;
