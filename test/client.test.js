@@ -389,6 +389,41 @@ describe('RandomUser Client', function () {
     error.name.should.equal('Error');
   });
 
+  it('normalises a non-string error name to a usable Error', async () => {
+    for (const [label, value, code] of [
+      [
+        'a Symbol name',
+        Object.defineProperty(new Error('offline'), 'name', { value: Symbol('bad-name') }),
+        'NETWORK_ERROR'
+      ],
+      [
+        'an object name whose toString throws',
+        Object.defineProperty(new Error('offline'), 'name', {
+          value: {
+            toString() {
+              throw new Error('unreadable name');
+            }
+          }
+        }),
+        'NETWORK_ERROR'
+      ],
+      [
+        'a cross-context error with a Symbol name and system code',
+        require('node:vm').runInNewContext(
+          "Object.defineProperty(Object.assign(new Error('refused'), { code: 'ECONNREFUSED' }), 'name', { value: Symbol('bad-name') })"
+        ),
+        'ECONNREFUSED'
+      ]
+    ]) {
+      fetchImpl = () => Promise.reject(value);
+      const error = await rejectionOf(r.getUsersAsync());
+      should(error).be.an.instanceOf(Error, String(label));
+      should(error.code).equal(code, String(label));
+      should(error.name).equal('Error', String(label));
+      should(String(error)).match(/^Error: (offline|refused)$/);
+    }
+  });
+
   it('preserves the error code when a copied fetch error has a throwing message getter', async () => {
     const failure = require('node:vm').runInNewContext(
       "Object.defineProperty(Object.assign(new Error('refused'), { code: 'ECONNREFUSED' }), 'message', { get() { throw new Error('unreadable message'); } })"
