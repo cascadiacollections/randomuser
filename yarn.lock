@@ -877,27 +877,27 @@
   resolved "https://registry.yarnpkg.com/@keyv/serialize/-/serialize-1.1.1.tgz#0c01dd3a3483882af7cf3878d4e71d505c81fc4a"
   integrity sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==
 
-"@microsoft/api-extractor-model@7.33.18":
-  version "7.33.18"
-  resolved "https://registry.yarnpkg.com/@microsoft/api-extractor-model/-/api-extractor-model-7.33.18.tgz#4e76b7ce8c337e78613ebddb71d6ce765463ad63"
-  integrity sha512-RknFY/CDTV3/bLZCPmX91f/iK4BuB3rZICDxQG6gUM9e6d0Cf8/JQ9GAstiI+y3qhZnugEdXmsJNrZB76HPOcQ==
+"@microsoft/api-extractor-model@7.33.20":
+  version "7.33.20"
+  resolved "https://registry.yarnpkg.com/@microsoft/api-extractor-model/-/api-extractor-model-7.33.20.tgz#02d770e5e6b4db9bd48dbd5c45009b93818c914c"
+  integrity sha512-k/CnNdG8gsooynbB8tPP6RJDYGbToOhu0ba4r13BzVMggQTzqTKA+wjDqum4DAq6Gtho2SdIev5469twpwJaqw==
   dependencies:
     "@microsoft/tsdoc" "~0.17.0"
     "@microsoft/tsdoc-config" "~0.18.2"
-    "@rushstack/node-core-library" "5.25.4"
+    "@rushstack/node-core-library" "5.26.0"
 
-"@microsoft/api-extractor@7.61.0":
-  version "7.61.0"
-  resolved "https://registry.yarnpkg.com/@microsoft/api-extractor/-/api-extractor-7.61.0.tgz#2f71ee43d3c37ceeb01c56fe67b2ba86e6b6a36f"
-  integrity sha512-WkVdDjKc1jkTBfky89qs5aLQRSbb7qfODNY90p2ltxBGPwLLkpvhc0gAaPd4ACI+Al99DUL9rNDUIVIckkS78w==
+"@microsoft/api-extractor@7.61.2":
+  version "7.61.2"
+  resolved "https://registry.yarnpkg.com/@microsoft/api-extractor/-/api-extractor-7.61.2.tgz#c5dc501270dda23af575527ac6b27f37b884c773"
+  integrity sha512-NCztsAge0ozhaXso3IdO4pl7Upqq7oLpXHOzzGzg9khpPR8gImd3LkL3uYFX2gr9csWy6bHKx9GQuBRHBFxwEA==
   dependencies:
-    "@microsoft/api-extractor-model" "7.33.18"
+    "@microsoft/api-extractor-model" "7.33.20"
     "@microsoft/tsdoc" "~0.17.0"
     "@microsoft/tsdoc-config" "~0.18.2"
-    "@rushstack/node-core-library" "5.25.4"
+    "@rushstack/node-core-library" "5.26.0"
     "@rushstack/rig-package" "0.7.4"
-    "@rushstack/terminal" "0.24.10"
-    "@rushstack/ts-command-line" "5.3.20"
+    "@rushstack/terminal" "0.24.12"
+    "@rushstack/ts-command-line" "5.3.22"
     diff "~8.0.2"
     minimatch "~11.0.9"
     resolve "~1.22.1"
@@ -1224,86 +1224,86 @@
     "@rushstack/tree-pattern" "0.4.1"
     "@typescript-eslint/utils" "~8.56.1"
 
-"@rushstack/heft-api-extractor-plugin@1.3.34":
-  version "1.3.34"
-  resolved "https://registry.yarnpkg.com/@rushstack/heft-api-extractor-plugin/-/heft-api-extractor-plugin-1.3.34.tgz#6f1730ca8969dadf4cd8921d7c9dae9cdcd04bbb"
-  integrity sha512-cXf6LT19fxYDkvmBH7O6ip6IrS1BqQJ2r7+jrmIzYT0FHIwwUEYvWfdSmnT+ruaEiuYnCyWVR9oJxeTUTy5Ggw==
+"@rushstack/heft-api-extractor-plugin@1.3.36":
+  version "1.3.36"
+  resolved "https://registry.yarnpkg.com/@rushstack/heft-api-extractor-plugin/-/heft-api-extractor-plugin-1.3.36.tgz#e565547a981ea946c35d84d9343705f42e148991"
+  integrity sha512-7EI5RiZaBoCB7BmGHzTFZNPqVJ5oQlvNLG+0cvHag1qFUqiXAfR2Iyg9uYgJ+gzuErS2HHIPvIlduubpr0YtFg==
   dependencies:
-    "@rushstack/node-core-library" "5.25.4"
+    "@rushstack/node-core-library" "5.26.0"
     semver "~7.7.4"
 
-"@rushstack/heft-config-file@0.20.20":
-  version "0.20.20"
-  resolved "https://registry.yarnpkg.com/@rushstack/heft-config-file/-/heft-config-file-0.20.20.tgz#61085e19b604465073e1383e3f062812d2ed3a09"
-  integrity sha512-SEotdr5sqe3jL/J3CeNqr2j5tjO9rFchZlsDrQwj96QM4FB3BreimIebZmoQa6zPvXkKMB3UgZON/EUj1Kpbyw==
+"@rushstack/heft-config-file@0.20.22":
+  version "0.20.22"
+  resolved "https://registry.yarnpkg.com/@rushstack/heft-config-file/-/heft-config-file-0.20.22.tgz#7eccbde0dfd5a667b9e0c9004cfcca23592e91ba"
+  integrity sha512-yeHbkoM0MAE5x/IWgYKH8dunCxkPfIhW8UMMlIFmjjzbmCxcQvp5QzINEn7ruvYNef6H4iftOnnbb/wGjYq56g==
   dependencies:
-    "@rushstack/node-core-library" "5.25.4"
+    "@rushstack/node-core-library" "5.26.0"
     "@rushstack/rig-package" "0.7.4"
-    "@rushstack/terminal" "0.24.10"
+    "@rushstack/terminal" "0.24.12"
     jsonpath-plus "~10.3.0"
 
-"@rushstack/heft-jest-plugin@2.0.24":
-  version "2.0.24"
-  resolved "https://registry.yarnpkg.com/@rushstack/heft-jest-plugin/-/heft-jest-plugin-2.0.24.tgz#d34b03c09b2bc6d98e44da84e6239367f84c1eba"
-  integrity sha512-b65tKLy7nIcvIQHxfh7fGQyjlSnlM9mieS5miS/yT17ursWk4EBbiRARDE06ytr91CuZjn4ZPlNIgIxZGAtcBg==
+"@rushstack/heft-jest-plugin@2.0.26":
+  version "2.0.26"
+  resolved "https://registry.yarnpkg.com/@rushstack/heft-jest-plugin/-/heft-jest-plugin-2.0.26.tgz#d186ab779139cf43ef6d18c79fe6f302a69a5b3f"
+  integrity sha512-DbcmnaqxIGygN3t/qmelYyQTwswwrDWRN6nJLpFto7eKBR6le2BGAFw23cUURe0uZ1+zZSRSG0O5+cqkqMUeFw==
   dependencies:
     "@jest/core" "~30.3.0"
     "@jest/reporters" "~30.3.0"
     "@jest/transform" "~30.3.0"
-    "@rushstack/heft-config-file" "0.20.20"
-    "@rushstack/node-core-library" "5.25.4"
-    "@rushstack/terminal" "0.24.10"
+    "@rushstack/heft-config-file" "0.20.22"
+    "@rushstack/node-core-library" "5.26.0"
+    "@rushstack/terminal" "0.24.12"
     jest-config "~30.3.0"
     jest-resolve "~30.3.0"
     jest-snapshot "~30.3.0"
 
-"@rushstack/heft-lint-plugin@1.4.4":
-  version "1.4.4"
-  resolved "https://registry.yarnpkg.com/@rushstack/heft-lint-plugin/-/heft-lint-plugin-1.4.4.tgz#033a9f12f8d558da2b9510c68435cf93cacef53d"
-  integrity sha512-mKWfR5yXDf3N4wfZyZ5yntiZqET4OM/6H+ZG/6ntwGkThKkkDR6/LxuBv/1w3FYlnBauLwvxpw4owsRKRCt0tw==
+"@rushstack/heft-lint-plugin@1.4.6":
+  version "1.4.6"
+  resolved "https://registry.yarnpkg.com/@rushstack/heft-lint-plugin/-/heft-lint-plugin-1.4.6.tgz#6762db5bfd40dbc62d0994fc3f7b3dede2387537"
+  integrity sha512-TCd5AF0yXIEcUcU492YHV97V2NCaqKai+s6jtOM3TeIPEEvA5lkmVpaImS9QT3hBMKUjfFMee+Xvs4CXSTUN6g==
   dependencies:
-    "@rushstack/node-core-library" "5.25.4"
+    "@rushstack/node-core-library" "5.26.0"
     json-stable-stringify-without-jsonify "1.0.1"
     semver "~7.7.4"
 
-"@rushstack/heft-node-rig@2.11.58":
-  version "2.11.58"
-  resolved "https://registry.yarnpkg.com/@rushstack/heft-node-rig/-/heft-node-rig-2.11.58.tgz#52a7e7c02b09c437bb28d42b906a7c0bf060d833"
-  integrity sha512-bsa1xckB+vNSBTi2oZAX5BHUmWeraWs+pKU3Hotzo9ZcXd27kh0hA49Y2r0Ta3VJlYNbvUJPnrhLfk9yNLWGIQ==
+"@rushstack/heft-node-rig@2.11.60":
+  version "2.11.60"
+  resolved "https://registry.yarnpkg.com/@rushstack/heft-node-rig/-/heft-node-rig-2.11.60.tgz#1273e3a9adb09175af6cf032bafae739a11c0dd4"
+  integrity sha512-QJ8w7dy5l2feyba8Si9OTW6/pNNpS/iohU7ecYICARgDd8iZK4mVds5DyYKEDUu6jPcE5s7b819vRY/dPfi9Xg==
   dependencies:
-    "@microsoft/api-extractor" "7.61.0"
+    "@microsoft/api-extractor" "7.61.2"
     "@rushstack/eslint-config" "4.9.0"
-    "@rushstack/heft-api-extractor-plugin" "1.3.34"
-    "@rushstack/heft-jest-plugin" "2.0.24"
-    "@rushstack/heft-lint-plugin" "1.4.4"
-    "@rushstack/heft-typescript-plugin" "1.3.29"
+    "@rushstack/heft-api-extractor-plugin" "1.3.36"
+    "@rushstack/heft-jest-plugin" "2.0.26"
+    "@rushstack/heft-lint-plugin" "1.4.6"
+    "@rushstack/heft-typescript-plugin" "1.3.31"
     "@types/jest" "30.0.0"
     eslint "~9.37.0"
     jest-environment-node "~30.3.0"
-    typescript "~5.8.2"
+    typescript "~5.9.3"
 
-"@rushstack/heft-typescript-plugin@1.3.29":
-  version "1.3.29"
-  resolved "https://registry.yarnpkg.com/@rushstack/heft-typescript-plugin/-/heft-typescript-plugin-1.3.29.tgz#d9f667bf29f632d52ab8d149649407d6031e7405"
-  integrity sha512-6AQQQQc95L462sh0HJrujDcvYztiuc+t6wiEb1Dzs8aj8Sq5ibIyQ7Zq9xWn4bUbPzIZd35D4hrsNW0sJqgjzA==
+"@rushstack/heft-typescript-plugin@1.3.31":
+  version "1.3.31"
+  resolved "https://registry.yarnpkg.com/@rushstack/heft-typescript-plugin/-/heft-typescript-plugin-1.3.31.tgz#fd0fe8e3e9302adb72848cd80f9bb14c2707362c"
+  integrity sha512-kaTvscLDQBfw9ZUK5ZgCrKfh/n+fpQD8Dolu516LKCO7mXAqcB7b8awIf+ZtBDedSCMoZ5pcyMxrqdlsZ10DxA==
   dependencies:
-    "@rushstack/heft-config-file" "0.20.20"
-    "@rushstack/node-core-library" "5.25.4"
+    "@rushstack/heft-config-file" "0.20.22"
+    "@rushstack/node-core-library" "5.26.0"
     "@types/tapable" "1.0.6"
     semver "~7.7.4"
     tapable "1.1.3"
 
-"@rushstack/heft@1.4.1":
-  version "1.4.1"
-  resolved "https://registry.yarnpkg.com/@rushstack/heft/-/heft-1.4.1.tgz#18e4c030141e1d4b032e5dd2c8b9f3ad2a901397"
-  integrity sha512-DeawdH5QUW/dXRK+g9NA3pFzUEpWj+WBiq5geSM9fYU7rkia8k1WjzcIQBruLQvy5fUa8mnoVgiNV3n0lah9zg==
+"@rushstack/heft@1.4.3":
+  version "1.4.3"
+  resolved "https://registry.yarnpkg.com/@rushstack/heft/-/heft-1.4.3.tgz#0649a089fd6e6aa8a8d41d4e6812b753491db877"
+  integrity sha512-fWIPnbrDDyZBkBd/AydA6VwNNwweLt9NC2pAnlZ5/E+HCduZhv9H7bJdneaZOdCTJyJjYw76BpPfZOCkHBRjdA==
   dependencies:
-    "@rushstack/heft-config-file" "0.20.20"
-    "@rushstack/node-core-library" "5.25.4"
-    "@rushstack/operation-graph" "0.7.8"
+    "@rushstack/heft-config-file" "0.20.22"
+    "@rushstack/node-core-library" "5.26.0"
+    "@rushstack/operation-graph" "0.7.10"
     "@rushstack/rig-package" "0.7.4"
-    "@rushstack/terminal" "0.24.10"
-    "@rushstack/ts-command-line" "5.3.20"
+    "@rushstack/terminal" "0.24.12"
+    "@rushstack/ts-command-line" "5.3.22"
     "@types/tapable" "1.0.6"
     fast-glob "~3.3.1"
     git-repo-info "~2.1.0"
@@ -1311,27 +1311,26 @@
     tapable "1.1.3"
     watchpack "2.4.0"
 
-"@rushstack/node-core-library@5.25.4":
-  version "5.25.4"
-  resolved "https://registry.yarnpkg.com/@rushstack/node-core-library/-/node-core-library-5.25.4.tgz#e6e81f11ddabfd6074a51d7ff7c01dda597390e8"
-  integrity sha512-j0jLPqWoxowzTmtRZZ5oCaAnVALe48UmV2HsEvTdiEews4Ilh5FcM6QId1X3HRMzlZslaNMTy1PCLf2HHBSk9w==
+"@rushstack/node-core-library@5.26.0":
+  version "5.26.0"
+  resolved "https://registry.yarnpkg.com/@rushstack/node-core-library/-/node-core-library-5.26.0.tgz#585db73c1f192c1c1038dfad955252a7513a8fc8"
+  integrity sha512-KL1zvkCp9bc6OwkCZztuE0OurjRQAO/FUNHOCXsLSwVhJb5FrdDy1EV8iyGy9COexUJapwWP3hZbEPrKodSXQA==
   dependencies:
     ajv "~8.20.0"
     ajv-draft-04 "~1.0.0"
     ajv-formats "~3.0.1"
-    fs-extra "~11.3.0"
     import-lazy "~4.0.0"
     jju "~1.4.0"
     resolve "~1.22.1"
     semver "~7.7.4"
 
-"@rushstack/operation-graph@0.7.8":
-  version "0.7.8"
-  resolved "https://registry.yarnpkg.com/@rushstack/operation-graph/-/operation-graph-0.7.8.tgz#08020a7fa6c47788b84d97cd467cdc46825ec567"
-  integrity sha512-pva+exEa1f3DYeQC7TnhF0TrhijaquS5jSVuyLyYa9UfCBE7AQZP8nBrzQy2VYGdgTijDL4xx7x2/570vEqGSA==
+"@rushstack/operation-graph@0.7.10":
+  version "0.7.10"
+  resolved "https://registry.yarnpkg.com/@rushstack/operation-graph/-/operation-graph-0.7.10.tgz#358c42f4bab37438b9ff0271c29ceb11100e7e60"
+  integrity sha512-G9IG17gJIn1txhA72aLlP+uqVY7X76DZk0c2XW/6c6GvcmC0gSwUyj+OxDyrqaWlXze40vA0X2nS3+DO21wWaw==
   dependencies:
-    "@rushstack/node-core-library" "5.25.4"
-    "@rushstack/terminal" "0.24.10"
+    "@rushstack/node-core-library" "5.26.0"
+    "@rushstack/terminal" "0.24.12"
 
 "@rushstack/problem-matcher@0.2.1":
   version "0.2.1"
@@ -1346,12 +1345,12 @@
     jju "~1.4.0"
     resolve "~1.22.1"
 
-"@rushstack/terminal@0.24.10":
-  version "0.24.10"
-  resolved "https://registry.yarnpkg.com/@rushstack/terminal/-/terminal-0.24.10.tgz#07b2fa3475e16875ae0be711243b2d759549679f"
-  integrity sha512-OXHYAgEK8FM3UTR2bwLlE+0Ki/JRXfblMrMwHxfTDQXsXhaVaebQO94EQZtfgqpIcT4nLfL7IW/YwGfMVVM4KQ==
+"@rushstack/terminal@0.24.12":
+  version "0.24.12"
+  resolved "https://registry.yarnpkg.com/@rushstack/terminal/-/terminal-0.24.12.tgz#257bc4fbfbf5c7aa99256d6d1a549754ea620c97"
+  integrity sha512-BKHyJTbirdORR0em66DP5Ru6DHp7l+n4o7q4D06mWzowhzV5607ClsQCWNN0ZsTfPSf2dwNggd19Qzw+1EXmVQ==
   dependencies:
-    "@rushstack/node-core-library" "5.25.4"
+    "@rushstack/node-core-library" "5.26.0"
     "@rushstack/problem-matcher" "0.2.1"
     supports-color "~8.1.1"
 
@@ -1360,12 +1359,12 @@
   resolved "https://registry.yarnpkg.com/@rushstack/tree-pattern/-/tree-pattern-0.4.1.tgz#71123adb342092c9dfbfdde031ff52b11dce431a"
   integrity sha512-eFuLBUWUfWQ42u5i25qO1VpTOg6nW2PXaLVwpmjm5tHpPREht0k0L2jsYht8iVvQ732odEeVnkXVcf2nIwbGxA==
 
-"@rushstack/ts-command-line@5.3.20":
-  version "5.3.20"
-  resolved "https://registry.yarnpkg.com/@rushstack/ts-command-line/-/ts-command-line-5.3.20.tgz#817d0057da8afbc192009aa25b9b5278c60321ae"
-  integrity sha512-hUnKANoseowG3nbyzi8nZx7L46T8bMZj0BLbbzEHUDwDrIsUHDXN2r7SwMODvh/52oHE0R0zr49MGfmpyxdgSg==
+"@rushstack/ts-command-line@5.3.22":
+  version "5.3.22"
+  resolved "https://registry.yarnpkg.com/@rushstack/ts-command-line/-/ts-command-line-5.3.22.tgz#4ca19503379883d6fe824ded93dee0ad59c3bd47"
+  integrity sha512-oP7XtwejDEtHHFdKR9mc9mKMAaOHXNupsRgEtXnxnZ34b7jbeT45dT+b0sVCS3p93paCoCXWQvXsv14tVLJflg==
   dependencies:
-    "@rushstack/terminal" "0.24.10"
+    "@rushstack/terminal" "0.24.12"
     "@types/argparse" "1.0.38"
     argparse "~1.0.9"
     string-argv "~0.3.1"
@@ -2592,10 +2591,10 @@ emittery@^0.13.1:
   resolved "https://registry.yarnpkg.com/emittery/-/emittery-0.13.1.tgz#c04b8c3457490e0847ae51fced3af52d338e3dad"
   integrity sha512-DeWwawk6r5yR9jFgnDKYt4sLS0LmHJJi3ZOnb5/JdbYwj3nW+FxQnHIjhBKz8YLC7oRNPVM9NQ47I3CVx34eqQ==
 
-enhanced-resolve@^5.27.0:
-  version "5.27.0"
-  resolved "https://registry.yarnpkg.com/enhanced-resolve/-/enhanced-resolve-5.27.0.tgz#5a5b25b79e79500f3710995c7a50cabe08fdcdb1"
-  integrity sha512-Do6BB2xzlcc/odFg+XEYyneAx4T/WfywO71yw9ePS2tVfRsf7JVR4mUeELadIeHzixkzbG5DpluiEFPi2WGfYQ==
+enhanced-resolve@^5.27.2:
+  version "5.27.3"
+  resolved "https://registry.yarnpkg.com/enhanced-resolve/-/enhanced-resolve-5.27.3.tgz#1ea27cf342dcf89d413d527def7bef09fcaccac6"
+  integrity sha512-2NjfiEb9rnQdwYRribMsOKy+XV7pCs4tMw3Irqmdfw6re4dHxGdTkrbdXH54kdkOy2SOPN191ORPDpWN4K9zQQ==
   dependencies:
     graceful-fs "^4.2.4"
     tapable "^2.3.3"
@@ -3204,15 +3203,6 @@ form-data@^4.0.0:
     hasown "^2.0.4"
     mime-types "^2.1.35"
 
-fs-extra@~11.3.0:
-  version "11.3.0"
-  resolved "https://registry.yarnpkg.com/fs-extra/-/fs-extra-11.3.0.tgz#0daced136bbaf65a555a326719af931adc7a314d"
-  integrity sha512-Z4XaCL6dUDHfP/jT25jJKMmtxvuwbkrD1vNSMFlo9lNLY2c5FHYSQgHPRZUjAB26TpDEoW9HCOgplrdbaPV/ew==
-  dependencies:
-    graceful-fs "^4.2.0"
-    jsonfile "^6.0.1"
-    universalify "^2.0.0"
-
 fsevents@^2.3.3:
   version "2.3.3"
   resolved "https://registry.yarnpkg.com/fsevents/-/fsevents-2.3.3.tgz#cac6407785d03675a2a5e1a5305c697b347d90d6"
@@ -3339,7 +3329,7 @@ gopd@^1.0.1, gopd@^1.2.0:
   resolved "https://registry.yarnpkg.com/gopd/-/gopd-1.2.0.tgz#89f56b8217bdbc8802bd299df6d7f1081d7e51a1"
   integrity sha512-ZUKRh6/kUFoAiTAtTYPZJ3hw9wNxx+BIBOijnlG9PnrJsCcSjs1wyyD6vJpaYtgnzDrKYRSqf3OO6Rfa93xsRg==
 
-graceful-fs@^4.1.2, graceful-fs@^4.1.6, graceful-fs@^4.2.0, graceful-fs@^4.2.11, graceful-fs@^4.2.4:
+graceful-fs@^4.1.2, graceful-fs@^4.2.11, graceful-fs@^4.2.4:
   version "4.2.11"
   resolved "https://registry.yarnpkg.com/graceful-fs/-/graceful-fs-4.2.11.tgz#4183e4e8bf08bb6e05bbb2f7d2e0c8f712ca40e3"
   integrity sha512-RbJ5/jmFcNNCcDV5o9eTnBLJ/HszWV0P73bc+Ff4nS/rJj+YaS6IGyiOL0VoBYX+l1Wrl3k63h/KrH+nhJ0XvQ==
@@ -4236,15 +4226,6 @@ jsonc-parser@^3.3.1:
   resolved "https://registry.yarnpkg.com/jsonc-parser/-/jsonc-parser-3.3.1.tgz#f2a524b4f7fd11e3d791e559977ad60b98b798b4"
   integrity sha512-HUgH65KyejrUFPvHFPbqOY0rsFip3Bo5wb4ngvdi1EpCYWUQDC5V+Y7mZws+DLkr4M//zQJoanu1SP+87Dv1oQ==
 
-jsonfile@^6.0.1:
-  version "6.1.0"
-  resolved "https://registry.yarnpkg.com/jsonfile/-/jsonfile-6.1.0.tgz#bc55b2634793c679ec6403094eb13698a6ec0aae"
-  integrity sha512-5dgndWOriYSm5cnYaJNhalLNDKOqFwyDB/rr1E9ZsGciGvKPs8R2xYGCacuf3z6K1YKDz182fd+fY3cn3pMqXQ==
-  dependencies:
-    universalify "^2.0.0"
-  optionalDependencies:
-    graceful-fs "^4.1.6"
-
 jsonpath-plus@~10.3.0:
   version "10.3.0"
   resolved "https://registry.yarnpkg.com/jsonpath-plus/-/jsonpath-plus-10.3.0.tgz#59e22e4fa2298c68dfcd70659bb47f0cad525238"
@@ -4413,10 +4394,10 @@ minimatch@^3.1.2:
   dependencies:
     brace-expansion "^1.1.7"
 
-minimizer-webpack-plugin@^5.14.0:
-  version "5.14.1"
-  resolved "https://registry.yarnpkg.com/minimizer-webpack-plugin/-/minimizer-webpack-plugin-5.14.1.tgz#0e2b21c143a64c8b89916761dbfc18ec1b8bb730"
-  integrity sha512-qsfTb5Ao4nre9krFweqj8k5bVU7KxgsP4WkLO/ITTuiJkbitCzYBY+Aum5KTKRhY0wDr8VJ1RILsTCSUtPd1kQ==
+minimizer-webpack-plugin@^5.16.1:
+  version "5.16.3"
+  resolved "https://registry.yarnpkg.com/minimizer-webpack-plugin/-/minimizer-webpack-plugin-5.16.3.tgz#854a1a5092e4c9ff70b817364ef153c7962335b2"
+  integrity sha512-zNLr2mFgEdxh82a73iYXiTWcEPAJwUwDxcwVIjOchnVeqmD+MGaLTrdNfVAZp3+I5j0GGFMV0kGcZ5T5W3kk8A==
   dependencies:
     jest-worker "^27.4.5"
     schema-utils "^4.8.5"
@@ -4927,10 +4908,10 @@ safe-regex-test@^1.1.0:
     es-errors "^1.3.0"
     is-regex "^1.2.1"
 
-schema-utils@^4.8.2, schema-utils@^4.8.5:
-  version "4.8.5"
-  resolved "https://registry.yarnpkg.com/schema-utils/-/schema-utils-4.8.5.tgz#aa5abf4653e45af6a4c7c0ab7ef11d6f18ffcf22"
-  integrity sha512-K1RRP7aTUAY2lGXNzPwjMK6AMMzbETdpF3pTPMEnH/RrpmPx6K1X47/gSebrV+1I9pRcgpwZwqpYBlyZAsliiw==
+schema-utils@^4.8.5, schema-utils@^4.8.7:
+  version "4.8.8"
+  resolved "https://registry.yarnpkg.com/schema-utils/-/schema-utils-4.8.8.tgz#559bd6757706c21605d2f61316d701715945f105"
+  integrity sha512-wwFYd8/1KlKvV3MV5zGIr0EjWXyex+2OMrtQSDmhtQDLOYeTpW03esDLL5gYpkSeu8umKhz/0yn5XeO5LHV60g==
   dependencies:
     "@types/json-schema" "^7.0.15"
     ajv "^8.20.0"
@@ -5275,10 +5256,10 @@ tapable@1.1.3:
   resolved "https://registry.yarnpkg.com/tapable/-/tapable-1.1.3.tgz#a1fccc06b58db61fd7a45da2da44f5f3a3e67ba2"
   integrity sha512-4WK/bYZmj8xLr+HUCODHGF1ZFzsYffasLUgEiMBY4fgtltdO6B4WJtlSbPaDTLpYTcGVwM2qLnFTICEcNxs3kA==
 
-tapable@^2.3.3, tapable@^2.3.4:
-  version "2.3.4"
-  resolved "https://registry.yarnpkg.com/tapable/-/tapable-2.3.4.tgz#c05c277006ccba52e04e1bbddff2e189ee48fca8"
-  integrity sha512-NHFiWnAbMJxNNpBwiO7jJVGDuqMxT9/oV8v57RR+fgBQShkJil5inGD8/xWy0hjLyHQyX1tu27QANhlz3KBqCg==
+tapable@^2.3.3, tapable@^2.3.5:
+  version "2.3.6"
+  resolved "https://registry.yarnpkg.com/tapable/-/tapable-2.3.6.tgz#11f2e0da3abdf07149a6a59127f82182f8d2453f"
+  integrity sha512-PLvwBVHOkT+I3o03s88ZTNf9xid1+7kS5qGKxIXUsC8iEfpmvRYCzptLiajDcpbS8tVmMUlAFQk9NdgF1UUQWA==
 
 terser@^5.51.0:
   version "5.51.4"
@@ -5401,7 +5382,7 @@ typed-array-length@^1.0.7:
     possible-typed-array-names "^1.0.0"
     reflect.getprototypeof "^1.0.6"
 
-typescript@5.9.3:
+typescript@5.9.3, typescript@~5.9.3:
   version "5.9.3"
   resolved "https://registry.yarnpkg.com/typescript/-/typescript-5.9.3.tgz#5b4f59e15310ab17a216f5d6cf53ee476ede670f"
   integrity sha512-jl1vZzPDinLr9eUt3J/t7V6FgNEw9QjvBPdysz9KfQDD41fQrC2Y4vKQdiaUpFT4bXlb1RHhLpp8wtm6M5TgSw==
@@ -5438,11 +5419,6 @@ typescript@7.1.2:
     "@typescript/typescript-win32-arm64" "7.1.2"
     "@typescript/typescript-win32-x64" "7.1.2"
 
-typescript@~5.8.2:
-  version "5.8.3"
-  resolved "https://registry.yarnpkg.com/typescript/-/typescript-5.8.3.tgz#92f8a3e5e3cf497356f4178c34cd65a7f5e8440e"
-  integrity sha512-p1diW6TqL9L07nNxvRMM7hMMw4c5XOo/1ibL4aAIGmSAt9slTE1Xgw5KWuof2uTOvCg9BY7ZRi+GaF+7sfgPeQ==
-
 unbox-primitive@^1.1.0:
   version "1.1.0"
   resolved "https://registry.yarnpkg.com/unbox-primitive/-/unbox-primitive-1.1.0.tgz#8d9d2c9edeea8460c7f35033a88867944934d1e2"
@@ -5457,11 +5433,6 @@ undici-types@~8.9.0:
   version "8.9.0"
   resolved "https://registry.yarnpkg.com/undici-types/-/undici-types-8.9.0.tgz#e240d97c8b5d85e5347ce73d25865c7906c1ec9f"
   integrity sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg==
-
-universalify@^2.0.0:
-  version "2.0.1"
-  resolved "https://registry.yarnpkg.com/universalify/-/universalify-2.0.1.tgz#168efc2180964e6386d061e094df61afe239b18d"
-  integrity sha512-gptHNQghINnc/vTGIk0SOFGFNXw7JVrlRUtConJRlvaw6DuX0wO5Jeko9sWrMBhh+PsYAZ7oXAiOnf/UKogyiw==
 
 unrs-resolver@^1.7.11:
   version "1.12.2"
@@ -5554,15 +5525,15 @@ webidl-conversions@^3.0.0:
   resolved "https://registry.yarnpkg.com/webidl-conversions/-/webidl-conversions-3.0.1.tgz#24534275e2a7bc6be7bc86611cc16ae0a5654871"
   integrity sha512-2JAn3z8AR6rjK8Sm8orRC0h/bcl/DqL7tRPdGZ4I1CjdF+EaMLmYxBHyXuKL849eucPFhvBoxMsflfOb8kxaeQ==
 
-webpack-sources@^3.7.1:
-  version "3.7.1"
-  resolved "https://registry.yarnpkg.com/webpack-sources/-/webpack-sources-3.7.1.tgz#f8d91f5ae9f5d4940c67333283044a7d80100480"
-  integrity sha512-mcxs7A2LsEdwsNqQburqS4QHPR2Ca3NGplUakn6J5GPQvnVZ4oD4IM4FJcT3f8AVN2e2EsjuIVxKj4rorHvyuQ==
+webpack-sources@^3.8.0:
+  version "3.8.1"
+  resolved "https://registry.yarnpkg.com/webpack-sources/-/webpack-sources-3.8.1.tgz#7cf75ecf24983e53725398acdf6ddfe7fa89af81"
+  integrity sha512-OjcooOB+EABwfODAWGMN+SU8RLET9q1maeasrRq1gHprkMwRV0N6xwEOrZsHyZPuNFBaY6StBn9TZUIOgXPHig==
 
-webpack@^5.113.0:
-  version "5.113.0"
-  resolved "https://registry.yarnpkg.com/webpack/-/webpack-5.113.0.tgz#7ab97beff483146c3900067fd9f2ba0d49ac6b31"
-  integrity sha512-q54iF0LNaAAdLEt3al9qMXC2zARvcx7LVKjHp+ExjCRkGx0M8TmawGHAXykXwofWzxhNzPTAh3kLVXvNg0El4A==
+webpack@^5.114.1:
+  version "5.114.1"
+  resolved "https://registry.yarnpkg.com/webpack/-/webpack-5.114.1.tgz#9f3c227ba36429fe16b93436720c475fbad9e265"
+  integrity sha512-4Qn2TjFK4qojchebykPuxbCMuivN1Ohzr7TtjfsnAsILgHoLBEhEXySI5TaHItJwJMpeyzXcMr889+tRVl5TSg==
   dependencies:
     "@types/estree" "^1.0.8"
     "@types/json-schema" "^7.0.15"
@@ -5571,15 +5542,15 @@ webpack@^5.113.0:
     "@webassemblyjs/wasm-parser" "^1.14.1"
     browserslist "^4.28.1"
     chrome-trace-event "^1.0.2"
-    enhanced-resolve "^5.27.0"
+    enhanced-resolve "^5.27.2"
     events "^3.2.0"
     graceful-fs "^4.2.11"
     mime-db "^1.54.0"
-    minimizer-webpack-plugin "^5.14.0"
-    schema-utils "^4.8.2"
-    tapable "^2.3.4"
+    minimizer-webpack-plugin "^5.16.1"
+    schema-utils "^4.8.7"
+    tapable "^2.3.5"
     watchpack "^2.6.4"
-    webpack-sources "^3.7.1"
+    webpack-sources "^3.8.0"
 
 whatwg-url@^5.0.0:
   version "5.0.0"

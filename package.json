@@ -27,8 +27,8 @@
   "devDependencies": {
     "@randomuser/typescript-classic": "file:config/typescript-classic",
     "@rushstack/eslint-config": "4.9.0",
-    "@rushstack/heft": "1.4.1",
-    "@rushstack/heft-node-rig": "2.11.58",
+    "@rushstack/heft": "1.4.3",
+    "@rushstack/heft-node-rig": "2.11.60",
     "@types/node": "^26.6.12",
     "@types/node-fetch": "^2.6.11",
     "@types/request": "^2.48.13",
@@ -42,7 +42,7 @@
     "oxlint-tsgolint": "7.1.2000",
     "should": "^13.2.3",
     "typescript": "7.1.2",
-    "webpack": "^5.113.0"
+    "webpack": "^5.114.1"
   },
   "publishConfig": {
     "registry": "https://registry.npmjs.org/"
