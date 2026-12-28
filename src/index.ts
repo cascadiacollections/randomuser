@@ -77,6 +77,16 @@ function readErrorCode(error: RandomUserError): unknown {
     }
 }
 
+function readErrorMessage(error: Error): string {
+    try {
+        const message: unknown = error.message;
+        return typeof message === 'string' ? message : describeValue(message);
+    } catch {
+        // A throwing getter must not replace the original failure.
+        return 'Unknown error';
+    }
+}
+
 function normalizeError(error: unknown): RandomUserError {
     // Errors from other contexts need a local copy to satisfy instanceof Error.
     const local = error instanceof Error;
@@ -97,7 +107,7 @@ function normalizeError(error: unknown): RandomUserError {
 
     // Return a usable Error even when the original name getter throws.
     if (name === undefined) {
-        return createError(error.message, code);
+        return createError(readErrorMessage(error), code);
     }
     if (local && existing !== code) {
         try {
@@ -110,7 +120,7 @@ function normalizeError(error: unknown): RandomUserError {
         return error;
     }
 
-    const copy: RandomUserError = createError(error.message, code);
+    const copy: RandomUserError = createError(readErrorMessage(error), code);
     copy.name = name;
     return copy;
 }
@@ -281,7 +291,7 @@ class RandomUser implements IRandomUser {
             try {
                 url = BASE_URL + '?' + createSearchParams(params).toString();
             } catch (error: unknown) {
-                const message = error instanceof Error ? error.message : describeValue(error);
+                const message = error instanceof Error ? readErrorMessage(error) : describeValue(error);
                 throw createError(`Invalid request parameters: ${message}`, 'PARAMS_ERROR');
             }
 
@@ -333,7 +343,7 @@ class RandomUser implements IRandomUser {
             try {
                 json = JSON.parse(text);
             } catch (error: unknown) {
-                const message = error instanceof Error ? error.message : describeValue(error);
+                const message = error instanceof Error ? readErrorMessage(error) : describeValue(error);
                 throw createError(`Invalid JSON from the RandomUser API: ${message}`, 'PARSE_ERROR', res.status);
             }
 
