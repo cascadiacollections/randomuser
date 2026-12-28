@@ -58,7 +58,8 @@ function readErrorName(error: unknown): string | undefined {
         return undefined;
     }
     try {
-        return error.name;
+        const name: unknown = error.name;
+        return typeof name === 'string' ? name : undefined;
     } catch {
         return undefined;
     }
