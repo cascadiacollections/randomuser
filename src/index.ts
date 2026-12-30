@@ -78,10 +78,17 @@ function readErrorCode(error: RandomUserError): unknown {
     }
 }
 
-function tryReadErrorMessage(error: Error): string | undefined {
+interface IErrorMessage {
+    readonly text: string;
+    readonly isString: boolean;
+}
+
+function tryReadErrorMessage(error: Error): IErrorMessage | undefined {
     try {
         const message: unknown = error.message;
-        return typeof message === 'string' ? message : describeValue(message);
+        return typeof message === 'string'
+            ? { text: message, isString: true }
+            : { text: describeValue(message), isString: false };
     } catch {
         // A throwing getter must not replace the original failure.
         return undefined;
@@ -89,7 +96,7 @@ function tryReadErrorMessage(error: Error): string | undefined {
 }
 
 function readErrorMessage(error: Error): string {
-    return tryReadErrorMessage(error) ?? 'Unknown error';
+    return tryReadErrorMessage(error)?.text ?? 'Unknown error';
 }
 
 function normalizeError(error: unknown): RandomUserError {
@@ -122,11 +129,11 @@ function normalizeError(error: unknown): RandomUserError {
         }
     }
     const message = tryReadErrorMessage(error);
-    if (local && message !== undefined && readErrorCode(error) === code) {
+    if (local && message?.isString && readErrorCode(error) === code) {
         return error;
     }
 
-    const copy: RandomUserError = createError(message ?? 'Unknown error', code);
+    const copy: RandomUserError = createError(message?.text ?? 'Unknown error', code);
     copy.name = name;
     return copy;
 }

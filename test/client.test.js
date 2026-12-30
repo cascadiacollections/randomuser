@@ -436,6 +436,45 @@ describe('RandomUser Client', function () {
     should(error.message).equal('Unknown error');
   });
 
+  it('normalises a local fetch error with a non-string message to a usable Error', async () => {
+    for (const [label, value, code, expectedMessage] of [
+      [
+        'a Symbol message',
+        Object.defineProperty(new Error('offline'), 'message', { value: Symbol('bad-message') }),
+        'NETWORK_ERROR',
+        'Symbol(bad-message)'
+      ],
+      [
+        'an object message whose toString throws',
+        Object.defineProperty(new Error('offline'), 'message', {
+          value: {
+            toString() {
+              throw new Error('unreadable message');
+            }
+          }
+        }),
+        'NETWORK_ERROR',
+        'Unknown error'
+      ],
+      [
+        'a Symbol message with a system code',
+        Object.defineProperty(Object.assign(new Error('refused'), { code: 'ECONNREFUSED' }), 'message', {
+          value: Symbol('bad-message')
+        }),
+        'ECONNREFUSED',
+        'Symbol(bad-message)'
+      ]
+    ]) {
+      fetchImpl = () => Promise.reject(value);
+      const error = await rejectionOf(r.getUsersAsync());
+      should(error).be.an.instanceOf(Error, String(label));
+      should(error.code).equal(code, String(label));
+      should(error.name).equal('Error', String(label));
+      should(error.message).equal(expectedMessage, String(label));
+      should(String(error)).equal(`Error: ${expectedMessage}`, String(label));
+    }
+  });
+
   it('preserves the error code when a copied fetch error has a throwing message getter', async () => {
     const failure = require('node:vm').runInNewContext(
       "Object.defineProperty(Object.assign(new Error('refused'), { code: 'ECONNREFUSED' }), 'message', { get() { throw new Error('unreadable message'); } })"
