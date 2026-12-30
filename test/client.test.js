@@ -424,6 +424,18 @@ describe('RandomUser Client', function () {
     }
   });
 
+  it('returns a readable message when a local fetch error has a throwing message getter', async () => {
+    const failure = Object.defineProperty(new Error('offline'), 'message', {
+      get() {
+        throw new Error('unreadable message');
+      }
+    });
+    fetchImpl = () => Promise.reject(failure);
+    const error = await rejectionOf(r.getUsersAsync());
+    should(error.code).equal('NETWORK_ERROR');
+    should(error.message).equal('Unknown error');
+  });
+
   it('preserves the error code when a copied fetch error has a throwing message getter', async () => {
     const failure = require('node:vm').runInNewContext(
       "Object.defineProperty(Object.assign(new Error('refused'), { code: 'ECONNREFUSED' }), 'message', { get() { throw new Error('unreadable message'); } })"

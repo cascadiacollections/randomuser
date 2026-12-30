@@ -78,14 +78,18 @@ function readErrorCode(error: RandomUserError): unknown {
     }
 }
 
-function readErrorMessage(error: Error): string {
+function tryReadErrorMessage(error: Error): string | undefined {
     try {
         const message: unknown = error.message;
         return typeof message === 'string' ? message : describeValue(message);
     } catch {
         // A throwing getter must not replace the original failure.
-        return 'Unknown error';
+        return undefined;
     }
+}
+
+function readErrorMessage(error: Error): string {
+    return tryReadErrorMessage(error) ?? 'Unknown error';
 }
 
 function normalizeError(error: unknown): RandomUserError {
@@ -117,11 +121,12 @@ function normalizeError(error: unknown): RandomUserError {
             // Frozen, or `code` is read-only (DOMException's numeric `code` getter).
         }
     }
-    if (local && readErrorCode(error) === code) {
+    const message = tryReadErrorMessage(error);
+    if (local && message !== undefined && readErrorCode(error) === code) {
         return error;
     }
 
-    const copy: RandomUserError = createError(readErrorMessage(error), code);
+    const copy: RandomUserError = createError(message ?? 'Unknown error', code);
     copy.name = name;
     return copy;
 }
